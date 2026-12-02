@@ -1,5 +1,7 @@
 # Dayweave — Toronto group day planner (RTA 863 prototype)
 
+**Try it:** https://thatoneasiandiscord-art.github.io/dayweave/ · **What's next:** [ROADMAP.md](ROADMAP.md)
+
 Describe your day in one sentence and Dayweave plans it for the whole group, using live public data:
 
 - Weather: Open-Meteo
