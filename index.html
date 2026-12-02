@@ -261,8 +261,56 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--lime);hei
 .reportmode #map{cursor:crosshair}
 
 /* Narrower windows: map stays fixed behind, panels stack in one scrolling column */
+/* deadline alerts */
+.bell{position:fixed;top:16px;right:calc(max(18px,env(safe-area-inset-right,0px)) + 92px);z-index:21;display:flex;align-items:center;gap:7px;background:rgba(14,24,34,.88);border:1px solid var(--line);color:#dce6ee;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+.bell .dot{width:8px;height:8px;border-radius:50%;background:var(--lime)}
+.bell.due{border-color:var(--orange);color:#ffd9cc}
+.bell.hot{background:var(--orange);border-color:var(--orange);color:#fff;animation:alpulse 1.2s infinite}
+@keyframes alpulse{50%{box-shadow:0 0 0 7px rgba(240,123,82,.25)}}
+.albar{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:72;display:flex;flex-direction:column;gap:10px;width:min(520px,calc(100vw - 24px));pointer-events:none}
+.alb{pointer-events:auto;background:var(--cream);color:var(--dark);border-radius:16px;padding:14px 16px;box-shadow:0 16px 40px rgba(0,0,0,.45);display:grid;grid-template-columns:auto 1fr;gap:4px 12px;border-left:6px solid var(--blue);animation:alin .25s ease-out}
+.alb.k-soft{border-left-color:var(--orange)}.alb.k-good{border-left-color:var(--lime-d)}
+.alb .ic{grid-row:1/4;font-size:22px;line-height:1.1}
+.alb b{font-size:15px}.alb p{margin:0;font-size:13.5px;color:#4e5862;line-height:1.45}
+.pv{display:inline-block;font-size:11px;font-weight:600;color:#8a5a1f;background:#f1e6d4;border-radius:6px;padding:1px 6px;margin-left:8px;vertical-align:2px}
+.alb .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.alb .acts button{border:0;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600;background:var(--dark);color:var(--lime)}
+.alb .acts button.gh{background:none;border:1px solid #cfc9bd;color:var(--dark)}
+@keyframes alin{from{transform:translateY(-10px)}}
+.meter{display:inline-flex;align-items:flex-end;gap:2px;height:16px;flex:none}
+.meter i{display:block;width:3px;height:3px;border-radius:2px;background:currentColor;transition:height .08s}
+.sndline{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#8a929a}
+.sndline.on{color:#4d7a12;font-weight:600}
+.hard{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 30%,#8a2614,#2a0b07 72%);color:#fff;display:grid;place-items:center;padding:24px;overflow:auto;animation:alflash 1.5s infinite}
+@keyframes alflash{50%{background:radial-gradient(circle at 50% 30%,#b13a20,#3a0e08 72%)}}
+.hard-in{width:min(560px,100%);text-align:center}
+.hard-tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:rgba(255,255,255,.15);padding:6px 12px;border-radius:999px}
+.hard h1{font-size:clamp(34px,7vw,56px);margin:18px 0 8px;letter-spacing:-.02em;line-height:1.05}
+.hard .big{font-size:19px;font-weight:600;color:#ffd9cc}
+.hard p{font-size:16px;line-height:1.5;color:#ffe9e2}
+.hard-snd .sndline{color:#ffd9cc;font-size:13px}.hard-snd .sndline.on{color:#fff}.hard-snd .meter{height:26px}.hard-snd .meter i{width:5px}
+.hard-ok{display:block;margin-top:20px;width:100%;border:0;border-radius:16px;padding:20px;font-size:20px;font-weight:700;background:var(--lime);color:var(--dark)}
+.hard-unmute{display:block;margin:14px auto 0;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.2);color:#fff;border-radius:12px;padding:10px 14px;font-size:15px}
+.hard .hard-note{font-size:13px;color:#f3b7a6;margin-top:14px}
+.alpanel{position:fixed;top:64px;right:max(18px,env(safe-area-inset-right,0px));z-index:73;width:min(430px,calc(100vw - 24px));max-height:calc(100vh - 84px);overflow:auto;padding:20px 22px}
+.alhead{display:flex;justify-content:space-between;align-items:center}
+.alx{border:0;background:none;font-size:18px;color:var(--dark);padding:4px 8px}
+.alsum{background:#fff;border-radius:14px;padding:14px;margin:10px 0 12px;font-size:14px;line-height:1.45}
+.alsum .big{font-size:20px;font-weight:700;margin-bottom:2px}
+.alsum .sub{font-size:12.5px;color:#6b7580;margin-top:6px}
+.altog{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin:8px 0 12px;font-size:13.5px}
+.altog label{display:flex;gap:8px;align-items:center}
+.altest{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.altest button,.alrow button{border:1px solid #cfc9bd;background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--dark);font-weight:600}
+.alrow{display:grid;grid-template-columns:64px 22px 1fr auto;gap:8px;align-items:start;padding:10px 0;border-top:1px solid #e3ded4;font-size:13.5px}
+.alrow .tm{font-weight:600;font-variant-numeric:tabular-nums}
+.alrow.done{opacity:.5}.alrow.next .tm{color:#c2531f}
+.alrow p{margin:2px 0 0;color:#6b7580;font-size:12.5px;line-height:1.4}
+.hb{font-size:10px;font-weight:700;background:#c2531f;color:#fff;border-radius:5px;padding:1px 5px;vertical-align:1px}
+@media (max-width:720px){.bell .bl{display:none}.bell{right:calc(max(18px,env(safe-area-inset-right,0px)) + 88px);padding:8px 11px}.altog{grid-template-columns:1fr}}
 @media (max-width:1100px){
   html,body{overflow:auto;height:auto;min-height:100%}
+  .albar{top:110px}.alpanel{top:110px;max-height:calc(100vh - 130px)}
   .top{position:fixed;background:linear-gradient(var(--ink) 70%,transparent);padding-bottom:58px}
   .stepper{top:58px;width:min(560px,calc(100vw - 24px));justify-content:space-between}
   .step.on{position:relative;z-index:10;display:flex;flex-direction:column;gap:14px;padding:112px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
@@ -304,6 +352,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--lime);hei
   <a href="#ask" data-s="ask">1 Ask</a><a href="#blend" data-s="blend">2 Blend</a><a href="#see" data-s="see">3 See it</a><a href="#adapt" data-s="adapt">4 Adapt</a><a href="#trust" data-s="trust">5 Trust</a>
 </nav>
 <button class="gear" id="gear" type="button">Settings</button>
+<button class="bell" id="bell" type="button" aria-label="Open alerts"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6Zm-2.5 15a2.5 2.5 0 0 0 5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="bl">Alerts</span><span class="dot" hidden></span></button>
 
 <!-- 1 ASK -->
 <section class="step" id="s-ask">
@@ -403,6 +452,20 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--lime);hei
 <div class="story" id="story"></div>
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
+<div id="albar" class="albar" aria-live="assertive"></div>
+<div id="alpanel" class="alpanel card" role="dialog" aria-label="Alerts" hidden></div>
+<div id="hard" class="hard" role="alertdialog" aria-modal="true" aria-labelledby="hard-h" aria-describedby="hard-b" hidden>
+  <div class="hard-in">
+    <span class="hard-tag" id="hard-tag">Hard stop</span>
+    <h1 id="hard-h">Time to head back</h1>
+    <div class="big" id="hard-clock"></div>
+    <p id="hard-b"></p>
+    <div class="hard-snd"><span class="sndline" data-idle=""><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="sl"></span></span></div>
+    <button type="button" class="hard-unmute" id="hard-unmute" hidden>🔇 Tap here to turn the alarm sound on</button>
+    <button type="button" class="hard-ok" id="hard-ok">We're heading back</button>
+    <p class="hard-note">This alert stays on screen and keeps sounding until someone confirms. It can't be snoozed.</p>
+  </div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -622,6 +685,9 @@ function parse(text){
   const sb=t.match(/(?:start(?:ing)?|from|begin(?:ning)?|meet(?:ing)?) (?:at |around )?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
   if(sb)r.start=parseTime(sb[1],sb[2],sb[3],false);else if(/\bnoon\b/.test(t))r.start=720;else if(/this afternoon/.test(t))r.start=780;else if(/tonight only|just tonight|this evening only/.test(t))r.start=1080;
   if(r.hard!=null&&r.start!=null&&r.hard<=r.start)r.hard+=720;
+  // where the group has to be at the hard stop ("back at Union by 10", "meet at the ROM by 6")
+  r.backTo=null;const bt=t.match(/(?:back|be|get|meet|return|end)(?: back| up)? (?:at|to|in) (?:the )?([a-z0-9' .&-]+?) (?:by|before|for|no later)/);
+  if(bt&&!/\bcar\b|van|truck/.test(bt[1])){const w=bt[1].trim();if(/\bunion\b/.test(w))r.backTo={label:'Union Station',ll:[43.6453,-79.3806]};else for(const[id,re]of Object.entries(ALIAS))if(VI[id]&&new RegExp(re).test(w)){r.backTo={label:VI[id].n,ll:VI[id].ll};break}}
   r.car=/\bcar\b|drove|driving|parked|parking|green p/.test(t);
   const dm=text.match(/\b([A-Z][a-z]+)'s (?:car|van|truck|ride)/);if(dm)r.driver=dm[1];
   const pm=text.match(/parked (?:at|on|near|by) ([^.,;]+)/i)||text.match(/(green p[^.,;]*)/i);if(pm)r.park=pm[1].trim();
@@ -799,7 +865,7 @@ async function routePlan(){
     retime();
     src('valhalla','Valhalla routing (FOSSGIS) · '+(P.stepFree?'wheelchair':'pedestrian')+' profile'+(lit?', prefers lit streets':''),'https://valhalla1.openstreetmap.de/',true,`${j.trip.summary.length.toFixed(1)} km across ${j.trip.legs.length} legs`);
   }catch(e){if(seq!==routeSeq)return;D.routeLegs=null;D.routeErr=e.message;src('valhalla','Valhalla routing (FOSSGIS)','https://valhalla1.openstreetmap.de/',false,'Unavailable ('+e.message+'); showing straight-line estimates')}
-  drawPlan();renderSee();
+  drawPlan();renderSee();if(typeof updateBell==="function")updateBell();
 }
 function retime(){
   const L=D.routeLegs;if(!L||!PLAN)return;
@@ -1141,7 +1207,7 @@ function narrative(T){
   else if(T>=1260){out.push('Late evening: streetcars thin out, so Dayweave keeps the last leg walkable.')}
   return out.slice(0,3).join(' ');
 }
-function onScrub(){const T=+$('#scrub').value;$('#scrub-t').textContent=h12(T);$('#narr').textContent=narrative(T);updateScrubMarker();if(placesOn){clearTimeout(onScrub._p);onScrub._p=setTimeout(renderPlaces,120)}}
+function onScrub(){const T=+$('#scrub').value;$('#scrub-t').textContent=h12(T);$('#narr').textContent=narrative(T);updateScrubMarker();alertScrub(T);if(placesOn){clearTimeout(onScrub._p);onScrub._p=setTimeout(renderPlaces,120)}}
 $('#scrub').addEventListener('input',onScrub);
 
 /* ================= ADAPT ================= */
@@ -1177,7 +1243,7 @@ function renderAdapt(){
   const det=detect();const t=det.target;const nowT=torNow();
   let H='';
   const simRow=`<div class="sims"><div class="eyebrow" style="font-size:11px">What if… (demo controls, clearly marked as simulated)</div><div class="row">
-   <button type="button" data-sim="rain" class="${S.sim.rain?'on':''}">Rain at 3:40 pm</button><button type="button" data-sim="elev" class="${S.sim.elev?'on':''}">Osgoode elevator out</button><button type="button" data-sim="close" class="${S.sim.close?'on':''}">A stop closes early</button><button type="button" data-sim="report">Add a street report</button></div></div>`;
+   <button type="button" data-sim="rain" class="${S.sim.rain?'on':''}">Rain at 3:40 pm</button><button type="button" data-sim="elev" class="${S.sim.elev?'on':''}">Osgoode elevator out</button><button type="button" data-sim="close" class="${S.sim.close?'on':''}">A stop closes early</button><button type="button" data-sim="report">Add a street report</button><button type="button" data-sim="hard">Time to leave (hard alert)</button></div></div>`;
   if(t<0){
     PENDING=null;
     H=`<div class="live ok"><i></i>Live check · ${h12(nowT.min)}</div><h2>Nothing has changed. The plan still holds.</h2>
@@ -1200,7 +1266,8 @@ function renderAdapt(){
     H+=simRow;
   }
   $('#pivot').innerHTML=H;
-  document.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{const k=b.dataset.sim;if(k==='report'){location.hash='#see';setTimeout(startReport,200);return}S.sim[k]=!S.sim[k];
+  document.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{const k=b.dataset.sim;if(k==='report'){location.hash='#see';setTimeout(startReport,200);return}
+    if(k==='hard'){audio();const a=buildAlerts().find(x=>x.kind==='hard');if(a)fireAlert(a,Math.round(a.t));else toast('Add a hard stop to the sentence first, e.g. “back to the car by 11:30”.');return}S.sim[k]=!S.sim[k];
     if(k==='close'){if(S.sim.close){const c=PLAN.stops.find(s=>s.v.in&&s.a>=780)||PLAN.stops.find(s=>s.v.in);if(c){PLAN.closeId=c.v.id;PLAN.closeAt=c.a+30}}else{PLAN.closeId=null}}
     if(k==='rain'&&S.sim.rain){const hasOut=PLAN.stops.some(s=>!s.v.in&&s.b>900&&s.a<1080);if(!hasOut){S.exclude=(S.exclude||[]);const keep=PLAN.closeId;const idx=PLAN.stops.findIndex(s=>s.a>=840&&s.a<=1000);if(idx>=0){const out=V.find(v=>v.id==='tbw');const s=PLAN.stops[idx];if(out&&!PLAN.stops.some(x=>x.v.id==='tbw')){s.v=out;s.who=s.who;PLAN.cost=PLAN.stops.reduce((a,x)=>a+x.v.c,0)}}PLAN.closeId=keep;routePlan()}}
     save();markRisks();renderAdapt();drawAdapt()});
@@ -1277,12 +1344,223 @@ $('#gear').onclick=()=>{
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').innerHTML=''});
 
+/* ================= deadline alerts (roadmap Phase 1) ================= */
+// Downtown Green P lots and their day/night rate periods: City of Toronto open data "Green P Parking"
+// (2019 file; the portal doesn't allow browsers to fetch it, so a downtown snapshot is bundled here)
+const GP=[{"a":"20 Charles Street East","ll":[43.66928,-79.38529],"h":2.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$14.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"13 Isabella Street","ll":[43.66758,-79.38471],"h":3,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$10.00"}]}]},{"a":"15 Wellesley Street East","ll":[43.66484,-79.38359],"h":3,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Monday to Sunday","r":""},{"w":"Day Maximum (7am - 6pm)","r":"$20.00"},{"w":"Night Maximum (6pm - 7am)","r":"$9.00"}]}]},{"a":"716 Pape Avenue","ll":[43.67971,-79.34538],"h":1.75,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$9.00"},{"w":"Night Maximum (6pm - 7am)","r":"$5.00"}]}]},{"a":"37 Queen Street East","ll":[43.6527,-79.37722],"h":3.5,"p":[{"t":"Day Maximum until 6 PM - $30.00 (Entering 7 AM - 10 AM).\r\nDay Maximum until 6 PM - $20.00 (Entering 10 AM - 6 PM).","r":[{"w":"Night Maximum (6 pm - 7 am)","r":"$7.00"}]},{"t":"Saturday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$7.00"},{"w":"Night Maximum (6pm - 7am)","r":"$7.00"}]}]},{"a":"670 Pape Avenue","ll":[43.67815,-79.34477],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$8.00"},{"w":"Night Maximum (6pm - 7am)","r":"$5.00"}]}]},{"a":"20 Dundas Square","ll":[43.656,-79.37993],"h":3,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$22.00"},{"w":"Night Maximum (6pm - 7am)","r":"$9.00"}]}]},{"a":"110 Queen Street West (Nathan Phillips Square Garage) - reduced parking - Sept. to Dec.","ll":[43.6517,-79.3837],"h":3.5,"p":[{"t":"Monday - Friday","r":[{"w":"Day Maximum (7am - 6pm)","r":"$20.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]},{"t":"Sat/Sun/Holidays","r":[{"w":"Maximum (7am - 7am)","r":"$8.00"}]}]},{"a":"2 Church Street (St. Lawrence Garage)","ll":[43.64644,-79.37307],"h":2.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$15.00"},{"w":"Night Maximum (6pm - 7am)","r":"$7.00"}]},{"t":"SATURDAY SPECIAL","r":[]}]},{"a":"14 Fuller Avenue","ll":[43.64079,-79.43954],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$6.00"},{"w":"Night Maximum (6pm - 7am)","r":"$4.00"}]}]},{"a":"111 Broadview Avenue","ll":[43.65918,-79.34977],"h":1,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"365 Lippincott Street","ll":[43.66505,-79.40966],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$12.00"},{"w":"Night Maximum (6pm - 7am)","r":"$10.00"}]}]},{"a":"40 York Street","ll":[43.64554,-79.38272],"h":4,"p":[{"t":"Monday - Friday","r":[{"w":"Day Maximum (7am - 7pm)","r":"$25.00"},{"w":"Night Maximum (5pm - 7am)","r":"$9.00"}]},{"t":"Saturday - Sunday","r":[{"w":"Maximum per 12 hour period (Sat 7am - Mon 7am)","r":"$9.00"},{"w":"PLEASE BE ADVISED","r":""}]}]},{"a":"803 Richmond Street West","ll":[43.64455,-79.41078],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$10.00"}]}]},{"a":"9 Bedford Road ","ll":[43.66896,-79.39712],"h":3,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$14.00"},{"w":"Night Maximum (6pm - 7 am)","r":"$8.00"}]}]},{"a":"20 St. Andrew Street (Kensington Garage)","ll":[43.6543,-79.40008],"h":2.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$8.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"},{"w":"Please Note","r":""}]}]},{"a":"35 Bellevue Avenue","ll":[43.65418,-79.40318],"h":2.5,"p":[{"t":"Monday - Friday","r":[{"w":"Day Maximum (7am - 6pm)","r":"$20.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]},{"t":"Saturday - Sunday","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"35 Erindale Avenue","ll":[43.67732,-79.35747],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$14.00"},{"w":"Night Maximum (6pm - 7am)","r":"$7.00"}]}]},{"a":"405 Sherbourne Street","ll":[43.66452,-79.3735],"h":1.75,"p":[{"t":"Monday - Sunday","r":[{"w":"Day Maximum (7 am - 7 pm)","r":"$9.0"}]},{"t":"Monday - Thursday","r":[{"w":"Night Maximum (7 pm - 7 am)","r":"$5.00"}]},{"t":"Friday - Sunday","r":[{"w":"Night Maximum (7 pm - 7 am)","r":"$10.00"}]}]},{"a":"9 Salem Avenue","ll":[43.66101,-79.43167],"h":1.25,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$6.00"},{"w":"Night Maximum (6pm - 7am)","r":"$2.50"}]}]},{"a":"557 Palmerston Avenue","ll":[43.66504,-79.41358],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$10.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"14 Arundel Avenue","ll":[43.67846,-79.35122],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO DAY MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"25 Ferrier Avenue","ll":[43.67901,-79.34838],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$9.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"20 Eaton Avenue","ll":[43.67995,-79.34395],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$8.00"},{"w":"Night Maximum (6pm - 7am)","r":"$4.00"}]}]},{"a":"675 Manning Avenue","ll":[43.66465,-79.41601],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$9.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"10 Portland Street","ll":[43.64164,-79.39916],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$17.00"},{"w":"Night Maximum (6pm - 7am)","r":"$5.00"}]}]},{"a":"745 Ossington Avenue, 16 Carling Avenue","ll":[43.66243,-79.42565],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$10.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"15 Denison Avenue","ll":[43.64841,-79.40031],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$8.00"}]}]},{"a":"251 MacPherson Avenue","ll":[43.67738,-79.40035],"h":1,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"(9 am - 6 pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 9am)","r":"$3.00"}]}]},{"a":"51 Aberdeen Avenue","ll":[43.6647,-79.36905],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$12.00"},{"w":"Night Maximum (6pm - 7am)","r":"$8.00"}]}]},{"a":"74 Clinton Street","ll":[43.65616,-79.41448],"h":1.5,"p":[{"t":"Sunday - Thursday","r":[{"w":"Day Maximum (7am - 6pm)","r":"$8.00"},{"w":"Night Maximum (6pm - 7am)","r":"$8.00"}]},{"t":"Friday - Saturday","r":[{"w":"Day Maximum (7am - 6pm)","r":"$8.00"},{"w":"Night Maximum (6pm - 7am)","r":"$10.00"}]}]},{"a":"323 Richmond Street East","ll":[43.65338,-79.36858],"h":2.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$18.00"},{"w":"Night Maximum (6pm - 7am)","r":"$8.00"}]}]},{"a":"7 Bartlett Avenue","ll":[43.6609,-79.43301],"h":1,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$3.00"}]}]},{"a":"77 Gough Avenue","ll":[43.67948,-79.34629],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am -6pm)","r":"$8.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"376 Clinton Street","ll":[43.66444,-79.41758],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$5.00"}]}]},{"a":"573 Gerrard Street East","ll":[43.6652,-79.35316],"h":1,"p":[{"t":"Monday - Friday","r":[{"w":"Day Maximum (7am - 6pm)","r":"$6.00"},{"w":"Night Maximum (6pm - 7am)","r":"$4.00"}]},{"t":"Saturday - Sunday","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$4.00"}]}]},{"a":"40 Larch Street","ll":[43.65295,-79.39702],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$8.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"18 Ferrier Avenue","ll":[43.67894,-79.3488],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$9.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"1325 Queen Street West","ll":[43.64095,-79.43386],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$8.00"},{"w":"Night Maximum (6pm - 7am)","r":"$5.00"}]}]},{"a":"18 Ossington Avenue","ll":[43.64466,-79.41929],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO DAY MAXIMUM"},{"w":"Evening Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"146 Harrison Street","ll":[43.65042,-79.4244],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$8.00"},{"w":"Night Maximum (6pm - 7am)","r":""}]}]},{"a":"653 Gerrard Street East","ll":[43.66578,-79.3502],"h":1,"p":[{"t":"Monday - Friday","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$4.00"}]},{"t":"Saturday - Sunday","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$4.00"}]}]},{"a":"1155 King Street West","ll":[43.63786,-79.42401],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$14.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"},{"w":"Event Rate","r":"$15"}]}]},{"a":"157 Beatrice Street","ll":[43.65467,-79.41641],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Any 8 Hour period","r":"$9.00"}]}]},{"a":"15 Price St","ll":[43.67981,-79.39001],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (9am - 6pm)","r":"No Maximum - half hour rates apply"},{"w":"Night Maximum (6pm - 9am)","r":"$5.00"}]}]},{"a":"1117 Dundas Street West","ll":[43.64927,-79.42014],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"465 Huron Street","ll":[43.66778,-79.40165],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$16.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"300 Remembrance Drive ","ll":[43.63309,-79.40874],"h":1,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Maximum (6 am - 11:59 pm)","r":"$9.00"}]}]},{"a":"1275 Lakeshore Blvd. W. (Parks)","ll":[43.63386,-79.43827],"h":1,"p":[{"t":"Monday - Friday","r":[{"w":"Night Maximum (5pm - 9pm)","r":"$5.00"}]},{"t":"Saturday/Sunday/Holidays","r":[{"w":"Maximum (6am - 11:59pm)","r":"$9.00"}]}]},{"a":"363 Adelaide Street West","ll":[43.64671,-79.39491],"h":3.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$10.00"}]}]},{"a":"74 Yorkville Avenue","ll":[43.67094,-79.39222],"h":3.5,"p":[{"t":"Monday - Sunday","r":[{"w":"Day Maximum (7am - 6pm)","r":"$22.00"},{"w":"Night Maximum (6pm - 7am)","r":"$10.00"}]}]},{"a":"205 McCaul Street","ll":[43.65723,-79.39248],"h":3,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$8.00"}]}]},{"a":"87 Richmond Street East","ll":[43.65246,-79.37433],"h":2.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$5.00"}]}]},{"a":"34 Hanna Avenue","ll":[43.63824,-79.41981],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$12.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"80 Clinton Street","ll":[43.65635,-79.41456],"h":1.5,"p":[{"t":"Monday - Thursday","r":[{"w":"Day Maximum (2am - 6pm)","r":"CLOSED"},{"w":"Night Maximum (6pm - 2am)","r":"$8.00"}]},{"t":"Friday","r":[{"w":"Day Maximum (2am - 6pm)","r":"CLOSED"},{"w":"Night Maximum (6pm -7am)","r":"$8.00"}]},{"t":"Saturday","r":[{"w":"Day Maximum (7am - 6pm)","r":"$6.00"},{"w":"Night Maximum (6pm - 7am)","r":"$8.00"}]},{"t":"Sunday ","r":[{"w":"Day Maximum (7am - 6pm)","r":"$6.00"},{"w":"Night Maximum (6pm - 2am)","r":"$8.00"}]},{"t":"Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$6.00"},{"w":"Night Maximum (6pm - 2am)","r":"$8.00"}]}]},{"a":"105 Spadina Avenue","ll":[43.64668,-79.39523],"h":3.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$10.00"}]}]},{"a":"110 Dovercourt Road","ll":[43.64384,-79.42276],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"31A Parliament Street","ll":[43.64955,-79.36169],"h":2.25,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Maximum (Any 10 hour Period)","r":"$18.00"}]}]},{"a":"19 Spadina Road","ll":[43.66797,-79.40422],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$12.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"44 Parliament Street","ll":[43.65036,-79.36244],"h":2.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$18.00"},{"w":"Night Maximum (6pm - 7am)","r":"$9.00"}]}]},{"a":"9 Madison Ave.","ll":[43.66756,-79.4028],"h":2,"p":[{"t":"Monday - Sundays \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$12.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"9 Bonar Place","ll":[43.65278,-79.43382],"h":1,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Maximum (Any 24 hr Period)","r":"$7.00"}]}]},{"a":"115 Unwin Avenue","ll":[43.64142,-79.34189],"h":1,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Maximum - Any 6 hour Period (6 am - 11 pm)","r":"$6.00"}]}]},{"a":"136 Broadview Avenue","ll":[43.65982,-79.35037],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$5.00"}]}]},{"a":"201 Claremont Street","ll":[43.65166,-79.41125],"h":1,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"$5.00"}]}]},{"a":"4 Spadina Road","ll":[43.66688,-79.40412],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am 6pm)","r":"$12.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"}]}]},{"a":"45 Abell Street","ll":[43.6419,-79.42387],"h":1.5,"p":[{"t":"Monday - Wednesday","r":[{"w":"Day Maximum (7am - 7pm)","r":"$10.00"},{"w":"Night Maximum (7pm - 7am)","r":"$6.00"}]},{"t":"Thursday - Sunday","r":[{"w":"Day Maximum (7am - 7pm)","r":"$10.00"},{"w":"Night Maximum (7pm - 7am)","r":"$12.00"}]}]},{"a":"130 Elizabeth Street - Toronto Coach Terminal","ll":[43.65563,-79.38579],"h":4,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"NO MAXIMUM"}]}]},{"a":"250 Fort York Blvd. ","ll":[43.63721,-79.40646],"h":1,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Maximum (Any 6 hour Period)","r":"$8.00"}]}]},{"a":"70 Distillery Lane","ll":[43.65012,-79.35753],"h":2.25,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Maximum (Any 10 hour Period)","r":"$18.00"}]}]},{"a":"271 Front Street East","ll":[43.65125,-79.36297],"h":2.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$14.00"},{"w":"Night Maximum (6pm - 7am)","r":"$7.00"}]}]},{"a":"1010 Yonge St.","ll":[43.67594,-79.38944],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"$12.00"},{"w":"Night Maximum (6pm - 7am)","r":"$5.00"}]}]},{"a":"800 Fleet Street","ll":[43.63682,-79.4097],"h":1,"p":[{"t":"onday - Sunday","r":[]}]},{"a":"1030 King Street West - garage entrance via Shank St.","ll":[43.64191,-79.41624],"h":1.5,"p":[{"t":"Day Maximum (7am-6pm) for $8.00","r":[{"w":"Please Note","r":"Garage Entrance via Shank Street."}]}]},{"a":"242 Danforth Avenue","ll":[43.67705,-79.35487],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (9am - 6pm)","r":"NO DAY MAXIMUM"},{"w":"Night Maximum (6pm - 9am)","r":"$6.00"}]}]},{"a":"838 Broadview Ave.","ll":[43.6785,-79.35887],"h":1,"p":[]},{"a":"100 Cooperage Street","ll":[43.65357,-79.35721],"h":1.5,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Maximum (Any 12 hr Period)","r":"$7.50"}]}]},{"a":"83 Tannery Road","ll":[43.65392,-79.35492],"h":1.5,"p":[]},{"a":"40 Rolling Mills Rd.","ll":[43.65266,-79.35574],"h":1.5,"p":[{"t":"Day Maximum (9am - 6pm) - NO MAXIMUM","r":[]}]},{"a":"51 Dockside Dr. ","ll":[43.64382,-79.36587],"h":2,"p":[{"t":"Monday - Sunday","r":[{"w":"Day Maximum (7am - 6pm)","r":"$16.00"},{"w":"Night Maximum (6pm - 7am)","r":"$6.00"},{"w":"Please Note","r":"Non-gated portion of garage is for Electrical Vehicle parking"}]}]},{"a":"292 Brunswick Avenue","ll":[43.66537,-79.40764],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Day Maximum (7am - 6pm)","r":"NO MAXIMUM"},{"w":"Night Maximum (6pm - 7am)","r":"NO MAXIMUM"}]}]},{"a":"373 Front Street East","ll":[43.65219,-79.35942],"h":2,"p":[{"t":"Monday - Sunday \u0026 Holidays ","r":[{"w":"Maximum (Any 4 hour Period)","r":"$12.00"}]}]},{"a":"185 Queens Quay East","ll":[43.64434,-79.36626],"h":2,"p":[{"t":"Monday - Sunday","r":[{"w":"Day Maximum (7am - 6pm)","r":"$14.00"},{"w":"Night Maximum (6pm - 7am)","r":"$8.00"}]}]},{"a":"545 Lake Shore Boulevard West","ll":[43.63646,-79.39869],"h":3,"p":[{"t":"Monday - Sunday \u0026 Holidays","r":[{"w":"Maximum (Any 12 hour Period)","r":"$24.00"}]}]}];
+const UNION={label:'Union Station',ll:[43.6453,-79.3806]};
+S.al={on:true,sound:true,voice:true,vib:true,notif:false,gps:false,...(S.al||{})};S.al.gps=false;
+S.alFired=S.alFired||{};S.alAck=S.alAck||{};
+const AL={gps:null,gpsWatch:null,back:L.layerGroup().addTo(map),hardOn:null,lastScrub:null,lastPrev:0,panel:false,seen:0};
+
+/* ---- where the group has to be, and when to leave ---- */
+function returnPoint(){
+  if(!PLAN)return null;const car=carSpot(),by=P.hard;
+  if(car)return{kind:'car',label:car.label,short:PLAN.home&&PLAN.home.driver?PLAN.home.driver+"'s car":'the car',ll:car.ll,by};
+  if(P.backTo)return{kind:'place',label:P.backTo.label,short:P.backTo.label,ll:P.backTo.ll,by};
+  if(by!=null)return{kind:'place',label:UNION.label,short:UNION.label,ll:UNION.ll,by,assumed:true};
+  return null;
+}
+const BUF=()=>P.stepFree?15:10;
+const modeWord=l=>l.mode==='streetcar'?'streetcar ride':l.mode==='roll'?'roll':'walk';
+function leaveFrom(pos){const rp=returnPoint();if(!rp||rp.by==null)return null;const leg=legEst(pos||rp.ll,rp.ll);return{rp,leg,buf:BUF(),leave:rp.by-leg.min-BUF(),pos}}
+// as planned: from the last stop, using the routed leg home when there is one
+function plannedLeave(){const rp=returnPoint();if(!rp||rp.by==null||!PLAN.stops.length)return null;const last=PLAN.stops[PLAN.stops.length-1];
+  const leg=PLAN.home&&PLAN.home.kind==='car'&&PLAN.home.leg&&PLAN.home.leg.min?PLAN.home.leg:legEst(last.v.ll,rp.ll);return{rp,leg,buf:BUF(),leave:rp.by-leg.min-BUF(),pos:last.v.ll}}
+// live: from the phone's real location when shared, in the last 90 minutes before the planned leave time;
+// otherwise from the plan's last stop
+function liveLeave(){const n=torNow(),pl=plannedLeave();if(!PLAN||PLAN.date!==n.date||!pl||!AL.gps||n.min<pl.leave-90)return pl;const lf=leaveFrom(AL.gps);if(lf)lf.gps=true;return lf||pl}
+const an=n=>/^(8|11|18|80)/.test(String(n))?'an':'a';
+
+/* ---- Green P rate changes ---- */
+function gpLot(ll){let b=null,bd=1e9;for(const g of GP){const d=km(ll,g.ll);if(d<bd){bd=d;b=g}}return bd<=0.25?b:null}
+const WD=['sun','mon','tue','wed','thu','fri','sat'];
+function gpDays(t){t=t.toLowerCase();const out=new Set();const ix=k=>WD.indexOf(k);
+  for(const m of t.matchAll(/(sun|mon|tue|wed|thu|fri|sat)[a-z]*\s*(?:-|to)\s*(sun|mon|tue|wed|thu|fri|sat)/g)){let i=ix(m[1]);const j=ix(m[2]);for(let k=0;k<8;k++){out.add(i);if(i===j)break;i=(i+1)%7}}
+  for(const m of t.matchAll(/\b(sun|mon|tue|wed|thu|fri|sat)/g))out.add(ix(m[1]));return out}
+function gpSwitches(lot,date){
+  const d=dow(date);const per=lot.p.find(p=>gpDays(p.t).has(d))||lot.p[0];if(!per)return[];
+  const hr=s=>{const m=s.replace(/\s+/g,'').match(/^(\d{1,2})(?::(\d{2}))?(am|pm)$/i);if(!m)return null;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+(+m[2]||0)};
+  return per.r.map(r=>{const m=(r.w||'').match(/\((\d{1,2}(?::\d{2})?\s*[ap]m)\s*-?\s*(\d{1,2}(?::\d{2})?\s*[ap]m)\)/i);return m?{at:hr(m[1]),when:r.w.replace(/\s*\(.*$/,''),span:m[1]+'–'+m[2],rate:r.r}:null}).filter(x=>x&&x.at!=null);
+}
+const gpAmt=r=>/no max/i.test(r)?Infinity:(String(r).match(/\$(\d+(?:\.\d+)?)/)||[])[1]*1||null;
+
+/* ---- the day's alerts ---- */
+function buildAlerts(lv){
+  if(!PLAN||!PLAN.stops.length)return[];
+  const out=[],date=PLAN.date,rp=returnPoint(),endT=rp&&rp.by!=null?rp.by:(PLAN.home?PLAN.home.a:PLAN.end),st=PLAN.stops;
+  lv=lv||plannedLeave();
+  if(lv){const{leave,leg,buf}=lv,by=lv.rp.by,how=`${leg.min}-min ${modeWord(leg)} plus a ${buf}-min buffer`;
+    [60,30,15].forEach(m=>{if(leave-m>PLAN.start)out.push({id:`leave${m}@${by}`,kind:'soft',icon:'⏱',t:leave-m,title:`Leave in ${m} minutes`,body:`Start heading back to ${lv.rp.short} by ${h12(leave)} to be there by ${h12(by)}. It's ${an(leg.min)} ${how}.`,say:`${m} minutes until you need to leave for ${lv.rp.short}.`,act:'back'})});
+    out.push({id:`hard@${by}`,kind:'hard',icon:'⛔',t:leave,title:'Time to head back',body:`Leave now for ${lv.rp.label}. The ${how} gets you there by ${h12(by)}.`,say:`Time to head back to ${lv.rp.short}. Leave now to be there by ${h12(by)}.`})}
+  // places closing while you're there; food spots get a kitchen heads-up
+  st.forEach(s=>{if(s.v.ev)return;const c=closeTime(s.v,date,s.a);if(!c||c>s.b+20||c-30<s.a)return;const food=s.v.t.includes('food');
+    out.push({id:'close-'+s.v.id,kind:'info',icon:food?'🍽':'🚪',t:c-(food?45:30),title:food?`Kitchen last call soon at ${s.v.n}`:`${s.v.n} closes in 30 minutes`,body:food?`It closes at ${h12(c)}, and kitchens usually stop taking orders about 30 minutes before. Order now. (Hours: OpenStreetMap)`:`It closes at ${h12(c)}. Time to start wrapping up. (Hours: OpenStreetMap)`,say:food?`Kitchen last call soon at ${s.v.n}.`:`${s.v.n} closes in 30 minutes.`})});
+  // rain on the way
+  const r=firstRain(date,PLAN.start+30,endT);if(r!=null){const w=wx(date,r),risk=st.filter(s=>!s.v.in&&s.b>r&&s.a<r+120);
+    out.push({id:'rain@'+r,kind:'info',icon:'🌧',t:r-45,title:`Rain likely from ${h12(r)}`,body:`${w.p!=null?w.p+'% chance (Open-Meteo)':'Open-Meteo forecast'}${S.sim.rain?' · simulated in Adapt':''}. ${risk.length?`${risk.map(s=>s.v.n).join(' and ')} ${risk.length>1?'are':'is'} outdoors; Adapt can swap ${risk.length>1?'them':'it'} indoors.`:'Your stops then are indoors, but bring something for the walk between them.'}`,say:`Rain is likely from ${h12(r)}.`})}
+  // sunset
+  const ss=sunset(date);if(PLAN.start<ss-20&&endT>ss){const after=st.filter(s=>!s.v.in&&s.b>ss);
+    out.push({id:'sunset',kind:'info',icon:'🌇',t:ss-20,title:`Sunset at ${h12(ss)}`,body:`After dark, Dayweave routes along lit, busy streets.${after.length?` ${after.map(s=>s.v.n).join(' and ')} will be in the dark.`:''}`,say:`Sunset in 20 minutes.`})}
+  // parking prices changing at the car's Green P lot
+  const car=carSpot();
+  if(car){const lot=gpLot(car.ll);
+    if(lot){const sw=gpSwitches(lot,date),rt=x=>/no max/i.test(x.rate)?`$${lot.h.toFixed(2)} per half hour with no daily maximum`:`a ${x.rate} ${/night/i.test(x.when)?'night':/day/i.test(x.when)?'day':''} maximum`.replace('  ',' ');sw.forEach((x,i)=>{if(x.at<=PLAN.start||x.at>endT)return;const prev=sw[(i+sw.length-1)%sw.length];const up=gpAmt(x.rate)>gpAmt(prev.rate);
+      out.push({id:'park@'+x.at,kind:up?'soft':'good',icon:'🅿️',t:x.at-15,title:up?`Parking price goes up at ${h12(x.at)}`:`Cheaper parking from ${h12(x.at)}`,body:`${lot.a} Green P: from ${h12(x.at)} it's ${rt(x)}, instead of ${rt(prev)}. (City of Toronto open data, 2019; check the pay machine.)`,say:up?`Heads up. Parking at your Green P gets more expensive at ${h12(x.at)}.`:`Parking gets cheaper at ${h12(x.at)}.`})})}
+    else if(PLAN.start<1080&&endT>1080){const n=GP.filter(l=>gpSwitches(l,date).some(x=>x.at===1080)).length;
+      out.push({id:'park@1080',kind:'good',icon:'🅿️',t:1065,title:'Most Green P lots switch to night rates at 6 pm',body:`${n} of the ${GP.length} downtown Green P lots in the City's data switch to a night maximum at 6 pm, usually cheaper. Your lot (${car.label}) isn't in that data, so check its pay machine.`,say:'Most Green P lots switch to night rates at 6 pm.'})}}
+  // late night without a car: last subway
+  if(!car&&endT>=23*60+30)out.push({id:'subway',kind:'info',icon:'🚇',t:23*60+30,title:'Last subway trains leave around 1:30 am',body:"After that it's TTC Blue Night buses and streetcars. (TTC's published service hours; approximate.)",say:'Last subway trains leave around 1:30 am.'});
+  return out.sort((a,b)=>a.t-b.t);
+}
+
+/* ---- sound: Web Audio tones (no files to load), with a level meter so you can see it playing even when muted ---- */
+const AU={ctx:null,gain:null,an:null,until:0,alarm:null,raf:0};
+function audio(){
+  if(!AU.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AU.ctx=new C();AU.gain=AU.ctx.createGain();AU.gain.gain.value=.9;AU.an=AU.ctx.createAnalyser();AU.an.fftSize=256;AU.gain.connect(AU.an);AU.an.connect(AU.ctx.destination)}
+  if(AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{});return AU.ctx;
+}
+const audioOK=()=>AU.ctx&&AU.ctx.state==='running';
+const vib=p=>{try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(p)}catch(e){}};
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{audio();if(AL.hardOn&&S.al.sound&&!AU.alarm)alarmStart()},{capture:true}));
+function tone(f,at,dur,type='sine',vol=.3,f2){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,at);if(f2)o.frequency.exponentialRampToValueAtTime(f2,at+dur);
+  g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+.015);g.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(g);g.connect(AU.gain);o.start(at);o.stop(at+dur+.05);
+  AU.until=Math.max(AU.until,performance.now()+(at-c.currentTime+dur)*1000);meterRun()}
+const CHIMES={info:[[660,0],[880,.16]],good:[[784,0],[1047,.15]],soft:[[523,0],[659,.14],[784,.28],[523,.6],[659,.74],[784,.88]]};
+function chime(kind){if(!S.al.sound)return;const c=audio();if(!c)return;const t=c.currentTime+.03;(CHIMES[kind]||CHIMES.info).forEach(([f,d])=>tone(f,t+d,kind==='soft'?.32:.42,kind==='soft'?'triangle':'sine',kind==='soft'?.38:.3))}
+function alarmStart(){const c=audio();if(!c||AU.alarm)return;const beat=()=>{const t=c.currentTime+.02;[0,.28,.56].forEach(d=>tone(988,t+d,.2,'square',.22));tone(740,t+.9,.45,'sawtooth',.18,520);
+    if(S.al.vib)vib([400,150,400])};beat();AU.alarm=setInterval(beat,1500)}
+function alarmStop(){clearInterval(AU.alarm);AU.alarm=null;vib(0);if(window.speechSynthesis)speechSynthesis.cancel()}
+function speak(text){if(!S.al.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[⏱⛔🌧🌇🚪🍽🅿️🚇]/gu,''));u.lang='en-CA';u.rate=1;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
+function meterRun(){if(AU.raf)return;const buf=new Uint8Array(64);const step=()=>{const on=performance.now()<AU.until||!!AU.alarm;
+    if(AU.an)AU.an.getByteFrequencyData(buf);const ms=document.querySelectorAll('.meter');
+    ms.forEach(m=>{const bars=m.children;for(let i=0;i<bars.length;i++){const v=on?Math.min(1,buf[2+i]/200):0;bars[i].style.height=Math.max(3,Math.round(v*(m.offsetHeight||16)))+'px'}});
+    document.querySelectorAll('.sndline').forEach(s=>{s.classList.toggle('on',on);const l=s.querySelector('.sl');if(l)l.textContent=on?(audioOK()?'Sound playing. Can’t hear it? Check your volume.':'Sound blocked until you tap the page.'):s.dataset.idle||''});
+    if(on)AU.raf=requestAnimationFrame(step);else AU.raf=0};AU.raf=requestAnimationFrame(step)}
+const meterHTML=(idle='')=>`<span class="sndline" data-idle="${esc(idle)}"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="sl">${esc(idle)}</span></span>`;
+
+/* ---- phone notifications + location ---- */
+function notifyOS(a,preview){try{if(!S.al.notif||!('Notification' in window)||Notification.permission!=='granted'||!document.hidden)return;new Notification((preview?'Preview · ':'')+a.title,{body:a.body,tag:a.id,requireInteraction:a.kind==='hard'})}catch(e){}}
+function gpsOn(on){
+  if(!on){if(AL.gpsWatch!=null)navigator.geolocation.clearWatch(AL.gpsWatch);AL.gpsWatch=null;AL.gps=null;S.al.gps=false;renderAlertPanel();return}
+  if(!navigator.geolocation){toast('This browser can’t share location.');return}
+  AL.gpsWatch=navigator.geolocation.watchPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];AL.gps=km(ll,[43.6505,-79.392])<40?ll:null;S.al.gps=true;if(!AL.gps)toast('You seem to be outside Toronto, so alerts use the plan’s position.');renderAlertPanel();updateBell()},
+    e=>{S.al.gps=false;AL.gps=null;toast('Location not shared. Alerts use where the plan puts you.');renderAlertPanel()},{enableHighAccuracy:false,maximumAge:60000,timeout:20000});
+}
+
+/* ---- showing alerts ---- */
+function fireAlert(a,preview){
+  if(a.kind==='hard')return showHard(a,preview);
+  showBanner(a,preview);chime(a.kind);
+  setTimeout(()=>speak((a.say||a.title)),a.kind==='soft'?1100:600);
+  if(S.al.vib)vib(a.kind==='soft'?[250,120,250]:[150]);
+  notifyOS(a,preview);if(!AL.panel)AL.seen++;updateBell();
+}
+function showBanner(a,preview){
+  const box=$('#albar');box.querySelectorAll(`[data-al="${CSS.escape(a.id)}"]`).forEach(x=>x.remove());
+  const el=document.createElement('div');el.className='alb k-'+a.kind;el.dataset.al=a.id;el.setAttribute('role','alert');
+  el.innerHTML=`<span class="ic" aria-hidden="true">${a.icon}</span><b>${esc(a.title)}${preview?`<span class="pv">Preview · ${h12(preview)}</span>`:''}</b><p>${esc(a.body)}</p><div class="acts">${a.act==='back'?'<button type="button" data-alb="back">Show the way back</button>':''}<button type="button" class="gh" data-alb="ok">Got it</button>${S.al.sound?meterHTML(''):''}</div>`;
+  box.prepend(el);while(box.children.length>3)box.lastChild.remove();
+  el.onclick=e=>{const b=e.target.closest('[data-alb]');if(!b)return;if(b.dataset.alb==='back')showBack();el.remove()};
+  setTimeout(()=>el.remove(),a.kind==='soft'?90000:30000);meterRun();
+}
+function showHard(a,preview){
+  AL.hardOn={a,preview};const h=$('#hard');
+  $('#hard-tag').textContent=preview?`Preview · simulated at ${h12(preview)}`:'Hard stop';
+  $('#hard-h').textContent=a.title;$('#hard-b').textContent=a.body;hardClock();
+  h.hidden=false;$('#hard-ok').focus();
+  if(S.al.sound){alarmStart();$('#hard-unmute').hidden=audioOK()}else $('#hard-unmute').hidden=true;
+  setTimeout(()=>{if(AL.hardOn)speak(a.say||a.title)},1700);AL.hardSay=setInterval(()=>{if(AL.hardOn&&S.al.voice)speak(a.say||a.title)},20000);
+  notifyOS(a,preview);updateBell();
+}
+function hardClock(){if(!AL.hardOn)return;const lv=liveLeave(),rp=returnPoint();if(!rp){$('#hard-clock').textContent='Leave now';return}
+  const nowT=AL.hardOn.preview||torNow().min,left=rp.by-nowT;$('#hard-clock').textContent=left>0?`Be at ${rp.short} by ${h12(rp.by)} · ${left} min left`:`You were due at ${rp.short} at ${h12(rp.by)}`}
+setInterval(hardClock,20000);
+$('#hard-unmute').onclick=()=>{audio();if(S.al.sound&&!AU.alarm)alarmStart();setTimeout(()=>$('#hard-unmute').hidden=audioOK(),200)};
+$('#hard-ok').onclick=()=>{const x=AL.hardOn;if(!x)return;alarmStop();clearInterval(AL.hardSay);AL.hardOn=null;$('#hard').hidden=true;
+  if(!x.preview&&PLAN){S.alAck[PLAN.date+'|'+x.a.id]=1;save()}
+  showBack(x.preview);updateBell();renderAlertPanel()};
+// keep keyboard focus inside the hard alert; Escape does nothing
+document.addEventListener('keydown',e=>{if(!AL.hardOn)return;if(e.key==='Tab'){e.preventDefault();const b=[$('#hard-ok'),$('#hard-unmute')].filter(x=>!x.hidden);const i=b.indexOf(document.activeElement);b[(i+1)%b.length].focus()}if(e.key==='Escape')e.stopImmediatePropagation()},true);
+
+/* ---- the way back ---- */
+async function showBack(previewT){
+  const rp=returnPoint();if(!rp)return;const lv=previewT?plannedLeave():liveLeave();const from=(lv&&lv.pos)||posAt(previewT||torNow().min);if(!from)return;
+  AL.back.clearLayers();const line=L.polyline([from,rp.ll],{color:'#c8f25a',weight:5,dashArray:'2 9',opacity:.95}).addTo(AL.back);
+  L.marker(rp.ll,{icon:icon('pin p',rp.kind==='car'?'P':'★',30)}).bindTooltip(rp.label,{direction:'top'}).addTo(AL.back);
+  map.fitBounds(line.getBounds(),{padding:[80,80],maxZoom:16});
+  const t0=previewT||torNow().min;
+  showBanner({id:'back',kind:'good',icon:'🧭',title:`Heading back to ${rp.short}`,body:`${lv?lv.leg.min:'?'}-min ${lv?modeWord(lv.leg):'walk'} from here; you'll arrive around ${h12(t0+(lv?lv.leg.min:0))}, before ${h12(rp.by??PLAN.end)}.`},previewT);
+  try{const body={locations:[{lat:from[0],lon:from[1]},{lat:rp.ll[0],lon:rp.ll[1]}],costing:'pedestrian',costing_options:{pedestrian:{type:P.stepFree?'wheelchair':'foot',use_lit:1}}};
+    const j=await getJSON('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(body)),{},15000);const c=decode6(j.trip.legs[0].shape);
+    AL.back.removeLayer(line);const ln=L.polyline(c,{color:'#c8f25a',weight:6,opacity:.95}).addTo(AL.back);map.fitBounds(ln.getBounds(),{padding:[80,80],maxZoom:16})}catch(e){}
+}
+
+/* ---- the clock: check every 15 s ---- */
+function alertTick(){
+  updateBell();if(!S.al.on)return;const n=torNow();
+  if(!PLAN){if(D.wx&&S.prompt){try{ensurePlan()}catch(e){}}return}
+  if(PLAN.date!==n.date)return;
+  for(const a of buildAlerts(liveLeave())){const key=PLAN.date+'|'+a.id;
+    if(a.kind==='hard'){if(n.min>=a.t&&n.min<=(returnPoint()||{}).by+60&&!S.alAck[key]&&!AL.hardOn)fireAlert(a);continue}
+    if(S.alFired[key])continue;if(n.min>=a.t){S.alFired[key]=1;save();if(n.min-a.t<=15)fireAlert(a)}}
+  if(AL.panel)renderAlertPanel();
+}
+setInterval(alertTick,15000);
+// dragging the time scrub forward previews the alerts it passes
+function alertScrub(T){
+  const last=AL.lastScrub;AL.lastScrub=T;if(scrubLive||last==null||T<=last||!S.al.on||!PLAN||AL.hardOn)return;
+  const hit=buildAlerts().filter(a=>a.t>last&&a.t<=T).pop();if(!hit||performance.now()-AL.lastPrev<1200)return;AL.lastPrev=performance.now();fireAlert(hit,Math.round(hit.t));
+}
+
+/* ---- top-bar button + panel ---- */
+function updateBell(){
+  const b=$('#bell');if(!b)return;const lv=PLAN?liveLeave():null,n=torNow(),today=PLAN&&PLAN.date===n.date;
+  let lbl='Alerts',cls='';
+  if(lv&&S.al.on){const left=lv.leave-n.min;if(today&&left<=0&&left>-90){lbl='Leave now';cls='hot'}else if(today&&left<=60&&left>0){lbl=`Leave in ${left} min`;cls='due'}else lbl='Leave '+h12(lv.leave).replace(':00','')}
+  if(AL.hardOn)cls='hot';if(!S.al.on)lbl='Alerts off';
+  b.querySelector('.bl').textContent=lbl;b.className='bell '+cls;b.querySelector('.dot').hidden=!AL.seen;b.setAttribute('aria-label',lbl+' · open alerts');
+}
+function renderAlertPanel(){
+  const p=$('#alpanel');if(!AL.panel){p.hidden=true;return}p.hidden=false;
+  if(!PLAN){p.innerHTML=`<div class="alhead"><div class="eyebrow">Alerts</div><button type="button" class="alx" data-alp="close" aria-label="Close alerts">✕</button></div><p class="note">Build a plan first, then Dayweave sets up alerts for it.</p>`;return}
+  const n=torNow(),today=PLAN.date===n.date,lv=liveLeave(),rp=returnPoint(),list=buildAlerts(today?lv:null);
+  const sum=lv?`<div class="big">Leave by ${h12(lv.leave)}</div>to be at ${esc(lv.rp.label)} by ${h12(lv.rp.by)} · ${lv.leg.min}-min ${modeWord(lv.leg)} + ${lv.buf}-min buffer${P.stepFree?' (step-free pace)':''}.
+     <div class="sub">${today?(lv.gps?'Counting from your phone’s location.':'Counting from your last stop in the plan. Turn on “Use my location” to count from where you really are.'):'Times are from the plan.'}${rp.assumed?' No meeting place was given, so Dayweave assumed Union Station. Say e.g. “back at Union by 11”.':''}</div>`
+    :`<div class="big">No hard stop yet</div>Add one to your sentence, e.g. “back to the car by 11:30” or “back at Union by 10”, to get leave-now alerts. The other alerts below still work.`;
+  const nextI=today?list.findIndex(a=>a.t>=n.min):-1;
+  const rows=list.map((a,i)=>{const key=PLAN.date+'|'+a.id,done=today&&(a.kind==='hard'?S.alAck[key]:a.t<n.min);
+    return `<div class="alrow ${done?'done':''} ${i===nextI?'next':''} k-${a.kind}"><span class="tm">${h12(a.t)}</span><span aria-hidden="true">${a.icon}</span><span><b>${esc(a.title)}</b>${a.kind==='hard'?' <span class="hb">HARD</span>':''}<p>${esc(a.body)}</p></span><button type="button" data-try="${esc(a.id)}">Try</button></div>`}).join('');
+  const tg=(k,l)=>`<label><input type="checkbox" data-alt="${k}" ${S.al[k]?'checked':''}> ${l}</label>`;
+  p.innerHTML=`<div class="alhead"><div class="eyebrow">Alerts · ${esc(DAYS[dow(PLAN.date)])}</div><button type="button" class="alx" data-alp="close" aria-label="Close alerts">✕</button></div>
+   <div class="alsum">${sum}</div>
+   ${!today?`<p class="note">This plan is for ${esc(DAYS[dow(PLAN.date)])}, so alerts go off on the day. Press Try, or drag the time scrub on See it, to preview them now.</p>`:''}
+   <div class="altog">${tg('on','Alerts on')}${tg('sound','Sound')}${tg('voice','Read alerts aloud')}${tg('vib','Vibrate (phones)')}${tg('notif','Phone/desktop notifications')}${tg('gps','Use my location')}</div>
+   <div class="altest"><button type="button" data-alp="test">▶ Test sound</button><button type="button" data-alp="testhard">Test the hard alert</button>${meterHTML(S.al.sound?'Your device may be muted; the bars move when sound plays.':'Sound is off.')}</div>
+   <div class="eyebrow" style="margin-top:14px">Today’s alerts</div>${rows||'<p class="note">No alerts for this plan.</p>'}
+   <p class="note" style="margin-top:12px">Alerts work while Dayweave is open in a tab. Phones may pause web pages when the screen locks; the phone-app version (roadmap Phase 5) fixes that.</p>`;
+  AL.seen=0;updateBell();
+}
+$('#bell').onclick=()=>{AL.panel=!AL.panel;audio();renderAlertPanel()};
+$('#alpanel').addEventListener('click',e=>{
+  const c=e.target.closest('[data-alp]');if(c){const k=c.dataset.alp;if(k==='close'){AL.panel=false;renderAlertPanel()}
+    if(k==='test'){audio();const was=S.al.sound;S.al.sound=true;chime('soft');setTimeout(()=>{chime('info');S.al.sound=was},1400);setTimeout(()=>speak('This is how Dayweave alerts sound.'),2300)}
+    if(k==='testhard'){const a=buildAlerts().find(x=>x.kind==='hard')||{id:'hard-test',kind:'hard',icon:'⛔',title:'Time to head back',body:'This is what the hard alert looks like. It keeps sounding until someone confirms.',say:'Time to head back.'};AL.panel=false;renderAlertPanel();fireAlert(a,(plannedLeave()||{}).leave||torNow().min)}
+    return}
+  const t=e.target.closest('[data-try]');if(t){const a=buildAlerts().find(x=>x.id===t.dataset.try);if(a){audio();if(a.kind==='hard'){AL.panel=false;renderAlertPanel()}fireAlert(a,Math.round(a.t))}}
+});
+$('#alpanel').addEventListener('change',e=>{const k=e.target.dataset.alt;if(!k)return;const v=e.target.checked;
+  if(k==='notif'&&v){if(!('Notification' in window)){toast('This browser has no notifications.');e.target.checked=false;return}Notification.requestPermission().then(r=>{S.al.notif=r==='granted';save();if(r!=='granted')toast('Notifications were not allowed. You can change this in the browser’s site settings.');renderAlertPanel()});return}
+  if(k==='gps'){gpsOn(v);return}
+  S.al[k]=v;save();if(k==='sound'&&!v)alarmStop();if(k==='sound'&&v){audio();chime('info')}renderAlertPanel()});
+src('greenp','Green P rate periods (City of Toronto open data, 2019 snapshot bundled in the app)','https://open.toronto.ca/dataset/green-p-parking/',true,`${GP.length} downtown lots with day/night rate times`);
 /* ================= boot ================= */
 function tick(){const n=torNow();$('#clock').textContent=`Toronto · ${n.wd} ${h12(n.min)}`}
 tick();setInterval(tick,30000);
 P=parse(S.prompt);if(!S.members)syncMembers();
 go();
-Promise.allSettled([loadWeather(),loadTTC(),loadOSM(),loadEvents()]).then(()=>{renderLayerStatus();if(cur!=='ask'){buildPlan();routePlan();go()}else drawCandidates()});
+updateBell();
+Promise.allSettled([loadWeather(),loadTTC(),loadOSM(),loadEvents()]).then(()=>{renderLayerStatus();if(cur!=='ask'){buildPlan();routePlan();go()}else drawCandidates();setTimeout(alertTick,1500)});
 setInterval(loadTTC,30000);
 setInterval(()=>{loadWeather().then(()=>{if(PLAN){markRisks();if(cur==='see')renderSee();if(cur==='adapt')renderAdapt()}})},10*60000);
 </script>

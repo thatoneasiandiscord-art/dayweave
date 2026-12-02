@@ -24,20 +24,22 @@ _Last updated: 2026-12-02_
 - ✅ Hosted on GitHub Pages with a permanent public link
 - ⬜ Limit: each person's plan stays on their own device until Phase 4
 
-## ⬜ Phase 1: Deadline alerts
-The base for cruise and flight modes.
-- ⬜ **Return point:** where the group must be and by when (car today; ship or airport later)
-- ⬜ **Must-leave time** worked out live from where you are (walk/TTC time + buffer)
-- ⬜ **Soft alerts** at 60, 30 and 15 minutes before you need to leave
-- ⬜ **Hard alert:** full-screen, keeps sounding/vibrating, only cleared by "We're heading back", then shows the route back
-- ⬜ **Small convenience alerts:**
-  - ⬜ Green P rate changes (Toronto open data)
-  - ⬜ Rush-hour no-parking / tow zones
-  - ⬜ Last streetcar
-  - ⬜ Venue closing in 30 minutes
-  - ⬜ Rain arriving within the hour
-  - ⬜ Sunset
-  - ⬜ Kitchen last call
+## ✅ Phase 1: Deadline alerts
+The base for cruise and flight modes. Open it from the **bell button** (top right), which also shows "Leave by …".
+- ✅ **Return point:** the parked car, or a place in the sentence ("back at Union by 10"); Union Station if none is given (ship or airport later)
+- ✅ **Must-leave time:** hard stop − walk/roll/streetcar time − buffer (10 min, 15 min step-free). Counts from the plan's last stop, or from your real location if you turn on "Use my location"
+- ✅ **Soft alerts** at 60, 30 and 15 minutes before you need to leave, with "Show the way back"
+- ✅ **Hard alert:** full-screen, keeps sounding, vibrating and speaking until someone taps "We're heading back"; can't be snoozed or closed with Escape; then draws the route back on the map
+- ✅ **Sound for every alert:** chimes and an alarm made in the browser (no files), read-aloud text, vibration on phones, optional phone/desktop notifications. A live sound meter shows when audio is playing, so you can tell even with your volume muted. "Test sound" button in the panel
+- ✅ **Previewing:** "Try" on each alert, "Test the hard alert", dragging the time scrub forward, and "Time to leave (hard alert)" in Adapt's demo controls
+- 🔨 **Small convenience alerts:**
+  - ✅ Green P rate changes: day/night rate switch times for 84 downtown lots (City of Toronto open data; the file is from 2019 and can't be fetched live, so a snapshot is built in)
+  - ⬜ Rush-hour no-parking / tow zones (needs street-parking data; Green P lots aren't affected)
+  - ✅ Last subway (around 1:30 am, from TTC's published hours) for late nights without a car
+  - ✅ Venue closing in 30 minutes (OpenStreetMap hours)
+  - ✅ Rain arriving (Open-Meteo), naming outdoor stops at risk
+  - ✅ Sunset
+  - ✅ Kitchen last call (estimated as 30 minutes before closing)
 - Limit: alerts only fire while the page is open, until the phone-app step in Phase 5
 
 ## ⬜ Phase 2: Cruise mode ("port day")
@@ -74,4 +76,5 @@ The base for cruise and flight modes.
 ---
 
 ## Change log
+- **2026-12-02:** Phase 1 shipped: deadline alerts with sound, voice, vibration and notifications, a hard alert, Green P / closing / rain / sunset / last-subway alerts, and an alerts panel.
 - **2026-12-02:** Put online with GitHub Pages. Added "Avoid" understanding and per-person budget wording. Roadmap created.
