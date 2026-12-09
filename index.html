@@ -265,6 +265,11 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--lime);hei
 .rform select,.rform button{font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid #cfc9bd;margin-top:6px;width:100%}
 .rform button{background:var(--dark);color:#fff;border:0}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:var(--dark);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);border:1px solid var(--line2)}
+.dcap{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:90;width:max-content;max-width:min(880px,92vw);padding:14px 24px;border-radius:16px;background:rgba(8,14,20,.92);border:1px solid rgba(200,242,90,.35);color:#fff;font-size:20px;line-height:1.4;font-weight:500;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+body.demo .story{display:none}
+.dend{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:91;display:flex;gap:8px}
+.dend button{border:0;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;background:#c8f25a;color:#15212c}
+.dend button+button{background:rgba(15,25,35,.9);color:#fff;border:1px solid var(--line2)}
 .reportmode #map{cursor:crosshair}
 
 /* Narrower windows: map stays fixed behind, panels stack in one scrolling column */
@@ -458,6 +463,8 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--lime);hei
 </section>
 
 <div class="story" id="story"></div>
+<div class="dcap" id="dcap" hidden aria-live="polite"></div>
+<div class="dend" id="dend" hidden><button type="button" data-dend="again">↻ Play again</button><button type="button" data-dend="exit">Exit demo</button></div>
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 <div id="albar" class="albar" aria-live="assertive"></div>
@@ -490,7 +497,9 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function toast(t,ms=2600){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>e.hidden=true,ms)}
 async function getJSON(url,opt={},ms=15000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 function decode6(str){let i=0,lat=0,lng=0,out=[];while(i<str.length){let b,s=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);lat+=(r&1)?~(r>>1):(r>>1);s=0;r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);lng+=(r&1)?~(r>>1):(r>>1);out.push([lat/1e6,lng/1e6])}return out}
-function torNow(){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',weekday:'short'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return{date:`${p.year}-${p.month}-${p.day}`,min:(+p.hour)*60+(+p.minute),wd:p.weekday}}
+function torNow(){if(DEMO.on&&DEMO.clock!=null)return{date:DEMO.date,min:Math.floor(DEMO.clock),wd:DAYS[dow(DEMO.date)].slice(0,3)};const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',weekday:'short'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return{date:`${p.year}-${p.month}-${p.day}`,min:(+p.hour)*60+(+p.minute),wd:p.weekday}}
+// demo day for the video (roadmap Top picks): a fixed date, a clock the demo player moves, and steady weather
+const DEMO={on:false,date:'2026-07-25',clock:null,cap:true,sound:true,speed:1,paused:false,stop:false,skip:false};
 const dow=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd)).getUTCDay()};
 const addDays=(d,n)=>{const[y,m,dd]=d.split('-').map(Number);const x=new Date(Date.UTC(y,m-1,dd+n));return x.toISOString().slice(0,10)};
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -596,7 +605,7 @@ try{const saved=JSON.parse(localStorage.getItem(LS)||'null');if(saved)S={...S,..
 try{const g=new URLSearchParams(location.search).get('g');if(g){const x=JSON.parse(decodeURIComponent(escape(atob(g))));S={...S,...x,thread:[]};toast('Opened the group plan from a shared link')}}catch(e){}
 S.sim={rain:false,elev:false,close:false};S.thread=[];
 $('#prompt').value=S.prompt;
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(DEMO.on)return;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const D={wx:null,sun:{},ttcV:{},ttcMsg:[],osm:{},events:[],sources:{},mci:{},routeLegs:null,routeErr:null};
 let P=null; // parsed
 let PLAN=null, PENDING=null;
@@ -832,14 +841,15 @@ const wcOf=v=>v.wc||(D.osm[v.osm]&&D.osm[v.osm].wc)||null;
 function wx(date,min){
   let p=null,tC=null,code=null;
   if(D.wx){const h=Math.floor(min/60);const d2=h>=24?addDays(date,1):date;const k=d2+'T'+pad(h%24)+':00';const i=D.wx.idx[k];if(i!=null){p=D.wx.p[i];tC=D.wx.t[i];code=D.wx.c[i]}}
-  if(S.sim.rain&&date===planDate()&&min>=940&&min<=1060){p=Math.max(p||0,80);code=61}
+  if(DEMO.on){tC=Math.round(19+7*Math.sin(Math.PI*(min-420)/840));p=5;code=1}
+  const ra=S.sim.rainAt||940;if(S.sim.rain&&date===planDate()&&min>=ra&&min<=ra+120){p=Math.max(p||0,80);code=61}
   return{p,t:tC,code};
 }
-function firstRain(date,from,to){for(let mm=Math.ceil(from/20)*20;mm<=to;mm+=20){const w=wx(date,mm);if(w.p!=null&&w.p>=50)return S.sim.rain&&mm>=940&&mm<=960?940:mm}return null}
+function firstRain(date,from,to){for(let mm=Math.ceil(from/20)*20;mm<=to;mm+=20){const w=wx(date,mm);if(w.p!=null&&w.p>=50)return S.sim.rain&&mm>=(S.sim.rainAt||940)&&mm<=(S.sim.rainAt||940)+20?(S.sim.rainAt||940):mm}return null}
 const sunset=date=>D.sun[date]??(17*60);
 
 /* ================= dates ================= */
-function dateOpts(){const n=torNow();const sat=addDays(n.date,(6-dow(n.date)+7)%7);const o=[{k:'today',d:n.date,l:'Today'},{k:'tomorrow',d:addDays(n.date,1),l:'Tomorrow'}];if(sat!==n.date&&sat!==addDays(n.date,1))o.push({k:'sat',d:sat,l:'Saturday'});else o.push({k:'d3',d:addDays(n.date,2),l:DAYS[dow(addDays(n.date,2))]});return o}
+function dateOpts(){if(DEMO.on)return[{k:'demo',d:DEMO.date,l:'Demo day · '+DAYS[dow(DEMO.date)]}];const n=torNow();const sat=addDays(n.date,(6-dow(n.date)+7)%7);const o=[{k:'today',d:n.date,l:'Today'},{k:'tomorrow',d:addDays(n.date,1),l:'Tomorrow'}];if(sat!==n.date&&sat!==addDays(n.date,1))o.push({k:'sat',d:sat,l:'Saturday'});else o.push({k:'d3',d:addDays(n.date,2),l:DAYS[dow(addDays(n.date,2))]});return o}
 const planDate=()=>(dateOpts().find(o=>o.k===S.dateKey)||dateOpts()[0]).d;
 
 /* ================= planner ================= */
@@ -1357,7 +1367,7 @@ function renderAdapt(){
   const det=detect();const t=det.target;const nowT=torNow();
   let H='';
   const simRow=`<div class="sims"><div class="eyebrow" style="font-size:11px">What if… (demo controls, clearly marked as simulated)</div><div class="row">
-   <button type="button" data-sim="rain" class="${S.sim.rain?'on':''}">Rain at 3:40 pm</button><button type="button" data-sim="elev" class="${S.sim.elev?'on':''}">Osgoode elevator out</button><button type="button" data-sim="close" class="${S.sim.close?'on':''}">A stop closes early</button><button type="button" data-sim="report">Add a street report</button><button type="button" data-sim="hard">Time to leave (hard alert)</button></div></div>`;
+   <button type="button" data-sim="rain" class="${S.sim.rain?'on':''}">Rain at ${h12(S.sim.rainAt||940)}</button><button type="button" data-sim="elev" class="${S.sim.elev?'on':''}">Osgoode elevator out</button><button type="button" data-sim="close" class="${S.sim.close?'on':''}">A stop closes early</button><button type="button" data-sim="report">Add a street report</button><button type="button" data-sim="hard">Time to leave (hard alert)</button></div></div>`;
   if(t<0){
     PENDING=null;
     H=`<div class="live ok"><i></i>Live check · ${h12(nowT.min)}</div><h2>Nothing has changed. The plan still holds.</h2>
@@ -1451,8 +1461,12 @@ $('#gear').onclick=()=>{
   <div class="eyebrow">Settings</div><h2 style="margin:8px 0 12px;font-size:24px">Data connections</h2>
   <p class="note">Weather, TTC, OpenStreetMap, routing and Toronto Police data need no key. Live concerts and games come from Ticketmaster, which needs a free key from developer.ticketmaster.com.</p>
   <div class="field"><label for="tmk">Ticketmaster API key (stored on this device)</label><input id="tmk" value="${esc(S.tmKey||'')}" placeholder="Consumer key" autocomplete="off"></div>
-  <div class="acts" style="margin-top:14px"><button class="btn-dark" id="sok" type="button">Save</button><button class="btn-ghost" id="srs" type="button">Reset everything</button></div></div></div>`;
+  <div class="acts" style="margin-top:14px"><button class="btn-dark" id="sok" type="button">Save</button><button class="btn-ghost" id="srs" type="button">Reset everything</button></div>
+  <h2 style="margin:22px 0 8px;font-size:20px">Demo for the video</h2>
+  <p class="note" style="margin:0 0 10px">Plays a whole cruise port day in about 90 seconds, the same way every time. Also opens from a link ending in <b>?demo</b>.</p>
+  <button class="btn-ghost" id="sdemo" type="button">▶ Set up the demo day</button></div></div>`;
   const close=()=>$('#modal').innerHTML='';$('.tot').onclick=e=>{if(e.target.classList.contains('tot'))close()};
+  $('#sdemo').onclick=demoCard;
   $('#sok').onclick=()=>{S.tmKey=$('#tmk').value.trim();save();close();loadEvents().then(()=>{PLAN=null;renderLayerStatus();if(cur!=='ask')go()})};
   $('#srs').onclick=()=>{try{localStorage.removeItem(LS)}catch(e){}location.href=location.href.split('?')[0].split('#')[0]};
 };
@@ -1622,7 +1636,7 @@ async function showBack(previewT){
 
 /* ---- the clock: check every 15 s ---- */
 function alertTick(){
-  updateBell();if(!S.al.on)return;const n=torNow();
+  updateBell();if(!S.al.on||DEMO.on)return;const n=torNow();
   if(!PLAN){if(D.wx&&S.prompt){try{ensurePlan()}catch(e){}}return}
   if(PLAN.date!==n.date)return;
   for(const a of buildAlerts(liveLeave())){const key=PLAN.date+'|'+a.id;
@@ -1695,14 +1709,111 @@ function loadFerry(){
     sc.src='https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=0da005de-270d-49d1-b45b-32e2e777a381&limit=8&sort=Timestamp%20desc&callback='+cb;
     document.head.appendChild(sc)})}
 src('ports','PortsToronto 2026 cruise ship schedule (bundled; read Dec 2, 2026)','https://www.portstoronto.com/cruise-ships/schedule',true,`${CALLS.length} calls, ${fmtD(CALLS[0].arrD)} to ${fmtD(CALLS[CALLS.length-1].arrD)}, at the ${TERMINAL.label}, ${TERMINAL.addr}. 2027 dates aren't published yet`);
+/* ================= demo mode for the video (roadmap Top picks) ================= */
+// Plays one whole port day from a script: a real ship call (Victory I, Sat Jul 25 2026, PortsToronto schedule),
+// with a demo clock and steady weather so every take looks the same. Nothing is saved; Esc reloads the real app.
+const DEMO_TEXT="We're on the Victory I today and get off the ship at 9. Four of us, $70 each, first time in Toronto, and Jordan uses a wheelchair. Food, local history and the Island, please.";
+function dcap(t){const e=$('#dcap');e.textContent=t||'';e.hidden=!DEMO.cap||!t}
+// waits that respect pause, skip (→) and stop (Esc); speed 2 halves every wait
+// (counts real elapsed time, so a busy or recording computer doesn't stretch the demo)
+function dwait(ms){return new Promise((res,rej)=>{let t=0,last=performance.now();const st=()=>{const now=performance.now();if(!DEMO.paused)t+=now-last;last=now;
+  if(DEMO.stop)return rej(new Error('stop'));if(DEMO.skip){DEMO.skip=false;return res()}if(t>=ms/DEMO.speed)return res();setTimeout(st,30)};st()})}
+const DCAP={
+  'ferry-back':a=>`Live ferry data: a July Saturday is very busy at the Island, so Dayweave sends them back to the dock early.`,
+  'ferry-out':a=>a.title+'.',
+  leave60:()=>'One hour before they need to leave, the first heads-up: a chime, a voice and a vibration.',
+  leave30:()=>'30 minutes to go.',leave15:()=>'15 minutes. Still no rush, because the timing includes the trip back to the ship.',
+  hard:()=>"Time's up. The hard alert takes over the screen and keeps sounding until someone confirms.",
+  close:a=>a.title+'. Places closing get a heads-up too.',rain:a=>a.title+'.'};
+const dcapFor=a=>{const k=a.id.split('@')[0];return(DCAP[k]||(k.startsWith('close-')?DCAP.close:k.startsWith('rain')?DCAP.rain:null)||(x=>x.title+'.'))(a)};
+async function demoType(text){const p=$('#prompt');p.value='';let n=0;const t0=performance.now();
+  while(n<text.length){await dwait(40);if(DEMO.paused)continue;n=Math.min(text.length,Math.max(n+1,Math.round((performance.now()-t0)*DEMO.speed/22)));p.value=text.slice(0,n);p.dispatchEvent(new Event('input'))}}
+async function demoWaitRoute(){const t0=Date.now();while(Date.now()-t0<9000&&!D.routeLegs&&!D.routeErr)await dwait(150)}
+async function demoRun(){
+  DEMO.on=true;DEMO.stop=false;DEMO.paused=false;document.body.classList.add('demo');$('#modal').innerHTML='';
+  S={...S,prompt:'',dateKey:'demo',members:null,approvals:null,exclude:[],include:[],reports:[],thread:[],carLL:null,carLabel:null,shipLate:0,
+    sim:{rain:false,elev:false,close:false},alFired:{},alAck:{},al:{on:true,sound:DEMO.sound,voice:DEMO.sound,vib:false,notif:false,gps:false}};
+  D.sun[DEMO.date]=20*60+46;DEMO.clock=8*60+50;tick();PLAN=null;D.routeLegs=null;AL.panel=false;renderAlertPanel();AL.back.clearLayers();audio();
+  try{
+    // 1 Ask: one sentence
+    location.hash='#ask';await dwait(500);
+    dcap('A cruise ship is in Toronto for one day. Four friends describe the day they want in one sentence.');
+    await demoType(DEMO_TEXT);await dwait(900);
+    dcap('Dayweave reads it: the ship, all aboard from the port’s real schedule, the budget, the wheelchair and the Island.');await dwait(4200);
+    // 2 Blend
+    P=parse(S.prompt);syncMembers();location.hash='#blend';
+    dcap('It plans for the whole group, including friends who haven’t answered yet.');await dwait(3800);
+    // 3 See it
+    D.routeLegs=null;D.routeErr=null;buildPlan();routePlan();location.hash='#see';await demoWaitRoute();
+    dcap(`One step-free route from the ship and back. All aboard at ${h12(P.ship.aboard)} is the hard stop.`);await dwait(4200);
+    // 4 the day plays out; alerts fire as the clock passes them
+    // rain is timed to start as the first outdoor stop after the Island begins, so Adapt has something to swap
+    const out=PLAN.stops.filter(s=>!s.v.in&&s.v.id!=='isl'&&s.a>=11*60),rs=out[0];let rainDone=!rs;
+    const ra=rs?Math.floor(rs.a/20)*20:null,end=P.ship.aboard;let T=P.ship.dock,fired=new Set(),seen=new Set();
+    const clearCards=()=>{$('#albar').innerHTML=''};
+    dcap('');
+    while(T<end+5){
+      DEMO.clock=T;tick();if(cur==='see'){scrubLive=true;setupScrub()}updateBell();
+      // a short caption as the group reaches each stop
+      for(const s of PLAN.stops)if(T>=s.a&&!seen.has(s.v.id)){seen.add(s.v.id);if(s.a>=T-10){const c=`${h12(s.a)} · ${s.v.n}${s.v.b?': '+s.v.b:''}`;dcap(c);clearTimeout(dcap._t);dcap._t=setTimeout(()=>{if($('#dcap').textContent===c)dcap('')},2600/DEMO.speed)}}
+      // rain moves in over an outdoor stop: Adapt swaps it indoors
+      if(!rainDone&&T>=ra-100){rainDone=true;S.sim.rain=true;S.sim.rainAt=ra;markRisks();clearCards();
+        const r=buildAlerts().find(a=>a.id.startsWith('rain'));if(r){fired.add(r.id);fireAlert(r)}
+        dcap(`Simulated for the demo: rain from ${h12(ra)}, right over ${rs.v.n}.`);await dwait(3400);
+        location.hash='#adapt';await dwait(400);dcap('Adapt finds an indoor swap that keeps the timing, the budget and Jordan’s step-free route.');await dwait(4400);
+        const b=$('#doswap');
+        if(b){const nw=PENDING&&PENDING.v;b.click();await dwait(300);location.hash='#see';dcap(`One tap swaps it and tells the group${nw?': '+nw.n+' instead':''}.`);await dwait(3600)}
+        else{location.hash='#see';await dwait(800)}
+        clearCards();dcap('');continue}
+      const due=buildAlerts(liveLeave()).filter(a=>a.t<=T&&!fired.has(a.id));
+      for(const a of due){fired.add(a.id);if(a.t<P.ship.dock||a.id.startsWith('rain'))continue;clearCards();
+        if(a.kind==='hard'){fireAlert(a);dcap(dcapFor(a));await dwait(5200);
+          dcap('Someone taps “We’re heading back”…');await dwait(1400);$('#hard-ok').click();
+          dcap(`…and Dayweave draws the way back to the ship: a ${PLAN.home.leg.min}-min TTC or taxi ride to the Port Lands.`);await dwait(5200);T=end+5;break}
+        fireAlert(a);dcap(dcapFor(a));await dwait(a.kind==='soft'?3600:2800);dcap('')}
+      if(T>=end+5)break;
+      // the clock runs at about 14 demo minutes a second (28 when fast), three times that through quiet stretches,
+      // and never jumps past the next alert, stop or the rain
+      const nextAl=Math.min(end,...buildAlerts(liveLeave()).filter(a=>!fired.has(a.id)&&a.t>T).map(a=>a.t));
+      const nextEv=Math.min(nextAl,rainDone?1e9:ra-100,...PLAN.stops.filter(s=>!seen.has(s.v.id)).map(s=>s.a));
+      const k=nextEv-T>25?3:1;
+      const t1=performance.now();await dwait(70);const step=Math.max(1,Math.round((performance.now()-t1)*DEMO.speed*k/70));
+      T=Math.min(end+5,nextEv>T?Math.min(nextEv,T+step):T+step);
+    }
+    clearCards();
+    // 5 Trust
+    location.hash='#trust';dcap('Every choice is traceable: live weather, TTC, opening hours, ferry counts and the port’s own schedule.');await dwait(5200);
+    dcap('Dayweave · one sentence, one day that works for everyone.');await dwait(3500);
+    demoEnd(true);
+  }catch(e){if(e.message!=='stop')console.error(e);demoExit()}
+}
+function demoEnd(done){$('#dend').hidden=false}
+// leaving the demo reloads the app, which reads the real plan back from this device (the demo never saved over it)
+function demoExit(){DEMO.stop=true;alarmStop();history.replaceState(null,'',location.href.split('?')[0].split('#')[0]+'#ask');location.reload()}
+addEventListener('keydown',e=>{if(!DEMO.on)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();demoExit()}
+  else if(e.key===' '){e.preventDefault();e.stopImmediatePropagation();DEMO.paused=!DEMO.paused;if(DEMO.paused)speechSynthesis&&speechSynthesis.pause();else speechSynthesis&&speechSynthesis.resume()}
+  else if(e.key==='ArrowRight'){e.preventDefault();DEMO.skip=true}},true);
+function demoCard(){
+  $('#modal').innerHTML=`<div class="tot" role="dialog" aria-modal="true" aria-label="Demo for the video"><div class="card">
+   <div class="eyebrow">Demo for the video</div><h2 style="margin:8px 0 10px;font-size:24px">Play a whole port day</h2>
+   <p class="note" style="margin:0 0 12px">A real ship call, the Victory I on Saturday, July 25, 2026 (PortsToronto schedule), played in about 90 seconds: the sentence, the group, the route, a rain swap, ferry crowds, the leave alerts and the hard all-aboard alert. Weather and the clock are simulated so every take looks the same. Your own plan isn't changed.</p>
+   <div class="altog" style="margin:0 0 12px"><label><input type="checkbox" id="dm-cap" ${DEMO.cap?'checked':''}> Captions</label><label><input type="checkbox" id="dm-snd" ${DEMO.sound?'checked':''}> Sound and voice</label><label><input type="checkbox" id="dm-fast" ${DEMO.speed>1?'checked':''}> Fast (about 45 seconds)</label></div>
+   <p class="note" style="margin:0 0 14px">Start your screen recording first. While it plays: <b>Space</b> pauses, <b>→</b> skips ahead, <b>Esc</b> stops and goes back to your own plan.</p>
+   <div class="acts"><button class="btn-dark" id="dm-go" type="button">▶ Play the demo day</button><button class="btn-ghost" id="dm-x" type="button">Cancel</button></div></div></div>`;
+  $('#dm-x').onclick=()=>$('#modal').innerHTML='';
+  $('#dm-go').onclick=()=>{DEMO.cap=$('#dm-cap').checked;DEMO.sound=$('#dm-snd').checked;DEMO.speed=$('#dm-fast').checked?2:1;demoRun()};
+}
+$('#dend').addEventListener('click',e=>{const b=e.target.closest('[data-dend]');if(!b)return;if(b.dataset.dend==='again'){$('#dend').hidden=true;demoRun()}else demoExit()});
+
 /* ================= boot ================= */
-function tick(){const n=torNow();$('#clock').textContent=`Toronto · ${n.wd} ${h12(n.min)}`}
+function tick(){const n=torNow();$("#clock").textContent=`Toronto · ${n.wd} ${h12(n.min)}${DEMO.on?" · demo day":""}`}
 tick();setInterval(tick,30000);
 P=parse(S.prompt);if(!S.members)syncMembers();
 go();
 updateBell();
 setInterval(()=>loadFerry().then(()=>{if(cur==='see'&&PLAN)renderSee()}),15*60000);
-Promise.allSettled([loadWeather(),loadTTC(),loadOSM(),loadEvents(),loadFerry()]).then(()=>{renderLayerStatus();if(cur!=='ask'){buildPlan();routePlan();go()}else drawCandidates();setTimeout(alertTick,1500)});
+Promise.allSettled([loadWeather(),loadTTC(),loadOSM(),loadEvents(),loadFerry()]).then(()=>{renderLayerStatus();if(cur!=='ask'){buildPlan();routePlan();go()}else drawCandidates();setTimeout(alertTick,1500);if(new URLSearchParams(location.search).has('demo'))demoCard()});
 setInterval(loadTTC,30000);
 setInterval(()=>{loadWeather().then(()=>{if(PLAN){markRisks();if(cur==='see')renderSee();if(cur==='adapt')renderAdapt()}})},10*60000);
 </script>

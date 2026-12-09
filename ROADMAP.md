@@ -58,7 +58,12 @@ Try it with the **Cruise port day** button under the sentence box.
 
 ## ⬜ Top picks (next up)
 The final demo is a **video**, so the first item is built for recording.
-- ⬜ **Demo mode for the video:** a "play the day" button that fast-forwards a whole day in about a minute (ship docks, rain swap, ferry alert, hard all-aboard alert), with a fixed date and time so every take looks the same, optional on-screen captions, and sound that shows on the meter for screen recordings
+- ✅ **Demo mode for the video** (shipped 2026-12-09): open the app with `?demo` on the end of the link, or Settings → "Set up the demo day". It plays one real ship call (Victory I, Sat Jul 25 2026, from the PortsToronto schedule) in about 90 seconds, or 45 in fast mode:
+  - the sentence types itself, then Blend, See it, a simulated rain swap in Adapt, the stops, the ferry crowd alert, the leave alerts at 60/30/15 minutes, the hard all-aboard alert and the route back to the ship, then Trust
+  - a fixed date, a demo clock and steady weather, so every take looks the same; quiet stretches fast-forward
+  - large on-screen captions (can be turned off), with sound and voice on or off
+  - **Space** pauses, **→** skips ahead, **Esc** stops; "Play again" and "Exit demo" at the end
+  - nothing is saved, so the group's real plan is untouched
 - ⬜ **Shared live plan:** see Phase 4. Everyone answers on their own phone, votes on swaps and gets the same alerts
 - ⬜ **Live TTC elevator outages:** reroute step-free plans around stations with an elevator out, replacing the simulated "Osgoode elevator out" (first check the app can read TTC's elevator status)
 
@@ -96,6 +101,7 @@ The final demo is a **video**, so the first item is built for recording.
 ---
 
 ## Change log
+- **2026-12-09:** Demo mode for the video shipped: `?demo` or Settings plays a whole port day in about 90 seconds with captions, the same way every take.
 - **2026-12-09:** Roadmap: added Top picks (demo mode for the final video, shared plan, live TTC elevator outages), Quick wins, regroup point, weather prep and day recap.
 - **2026-12-09:** Phase 2 shipped: cruise port days, PortsToronto schedule, ship-aware alerts, Toronto Island ferry (winter timetable, live and typical crowds), harbour boat tours, boost for places named in the sentence.
 - **2026-12-02:** Phase 1 shipped: deadline alerts with sound, voice, vibration and notifications, a hard alert, Green P / closing / rain / sunset / last-subway alerts, and an alerts panel.
