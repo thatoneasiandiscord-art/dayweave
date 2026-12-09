@@ -1,0 +1,38 @@
+# Copies the TTC's live elevator and escalator outages every 15 minutes (see tools/ttc-elevators.js).
+# The file goes to the `live-data` branch as a single commit that is replaced each time, so main's
+# history stays clean; the app reads it from raw.githubusercontent.com (GitHub may run this a few minutes late).
+name: TTC elevators (every 15 min)
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/ttc-elevators.js', '.github/workflows/ttc-elevators.yml']
+permissions:
+  contents: write
+concurrency:
+  group: ttc-elevators
+  cancel-in-progress: true
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read the TTC alerts
+        run: node tools/ttc-elevators.js
+      - name: Publish to the live-data branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd out
+          git init -q -b live-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ttc-elevators.json
+          git commit -q -m "TTC elevator status"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" live-data
