@@ -11,7 +11,9 @@ Describe your day in one sentence and Dayweave plans it for the whole group, usi
 - Opening hours and wheelchair access: OpenStreetMap (Nominatim)
 - Walking and wheelchair routes: Valhalla (FOSSGIS)
 - Street-safety context: Toronto Police Service open data
-- Toronto Island ferry ticket counts (live) and Green P rate periods: City of Toronto open data
+- Toronto Island ferry ticket counts (live), park washrooms (live open/closed), festivals & events (copied daily by a GitHub Action) and Green P rate periods: City of Toronto open data
+- Bike Share Toronto stations, bikes and docks (live GBFS feed)
+- TTC fares and museum free-admission nights (checked Dec 2026, built in)
 - Cruise ship calls: PortsToronto 2026 schedule (bundled)
 - Events (optional, needs your own key in Settings): Ticketmaster Discovery
 

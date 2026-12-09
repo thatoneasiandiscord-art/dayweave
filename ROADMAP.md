@@ -67,12 +67,13 @@ The final demo is a **video**, so the first item is built for recording.
 - ⬜ **Shared live plan:** see Phase 4. Everyone answers on their own phone, votes on swaps and gets the same alerts
 - ⬜ **Live TTC elevator outages:** reroute step-free plans around stations with an elevator out, replacing the simulated "Osgoode elevator out" (first check the app can read TTC's elevator status)
 
-## ⬜ Quick wins (no keys needed)
-- ⬜ Washrooms layer: accessible public washrooms near each stop (City of Toronto open data / OpenStreetMap)
-- ⬜ Bike Share Toronto as a way to get around: live bike and dock counts (free public feed)
-- ⬜ Free city events: City of Toronto festivals and events feed, so real events show without a Ticketmaster key
-- ⬜ Transit in the budget: TTC fares ($3.35 a ride) added to the per-person cost
-- ⬜ Free-admission windows (e.g. AGO free Wednesday evenings)
+## ✅ Quick wins (no keys needed), shipped 2026-12-09
+- ✅ **Washrooms:** the nearest open City park washroom for each outdoor stop, with an accessible stall when the group needs step-free, hours, and a 🚻 pin on the map. Uses the City's live open/closed status for the next 7 days; for later dates, seasonal closures are ignored
+- ✅ **Bike Share Toronto:** for legs over 1.2 km, "or Bike Share, about N min" with live bikes, e-bikes and free docks at the stations nearest each end (refreshed every 5 min; live counts only for today's plan). Not offered to step-free groups
+- ✅ **Free city events:** the City of Toronto festivals & events feed, no key needed. The feed is ~250 MB and browsers can't read it, so a GitHub Action copies it daily (next 45 days, within 8 km of downtown) to `data/city-events.json`. Timed shows start at their set time; exhibits and markets can be visited any time they're open. At most two City events in a day plan. Ticketmaster still adds shows when a key is set
+- ✅ **TTC fares in the budget:** $3.30 a ride tapping a card or PRESTO, with free transfers inside a 2-hour window. Each ride shows "$3.30 TTC fare" or "free transfer", the total shows "incl. $X TTC", and the budget includes fares when choosing places
+- ✅ **Free-admission windows:** AGO free first-Wednesday nights (6–9 pm, not July/August) and ROM free third-Tuesday nights (4:30–8:30 pm) cost $0 in the plan and get a small boost; Fort York is now free (Toronto History Museums are free every day)
+- The video demo stays the same every take: it uses only its own date's events and ignores today's live washroom status
 
 ## ⬜ Phase 3: Flight mode ("layover")
 - ⬜ Pearson (UP Express, ~25 min) and Billy Bishop (downtown)
@@ -101,6 +102,7 @@ The final demo is a **video**, so the first item is built for recording.
 ---
 
 ## Change log
+- **2026-12-09:** Quick wins shipped: washrooms (live status), Bike Share (live), free City of Toronto events (daily GitHub Action copy), TTC fares in the budget, AGO/ROM free nights, Fort York free.
 - **2026-12-09:** Demo mode for the video shipped: `?demo` or Settings plays a whole port day in about 90 seconds with captions, the same way every take.
 - **2026-12-09:** Roadmap: added Top picks (demo mode for the final video, shared plan, live TTC elevator outages), Quick wins, regroup point, weather prep and day recap.
 - **2026-12-09:** Phase 2 shipped: cruise port days, PortsToronto schedule, ship-aware alerts, Toronto Island ferry (winter timetable, live and typical crowds), harbour boat tours, boost for places named in the sentence.

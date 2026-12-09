@@ -265,6 +265,9 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--lime);hei
 .rform select,.rform button{font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid #cfc9bd;margin-top:6px;width:100%}
 .rform button{background:var(--dark);color:#fff;border:0}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:var(--dark);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);border:1px solid var(--line2)}
+.stop .d.amen{font-size:12.5px;color:#7d8a95;margin-top:2px}
+.amk{width:22px;height:22px;border-radius:50%;background:rgba(15,25,35,.92);border:1px solid #3a4a58;display:grid;place-items:center;font-size:12px;line-height:1}
+#itin-cost .fare{display:block;font-size:11px;font-weight:400;opacity:.7;text-align:right}
 .dcap{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:90;width:max-content;max-width:min(880px,92vw);padding:14px 24px;border-radius:16px;background:rgba(8,14,20,.92);border:1px solid rgba(200,242,90,.35);color:#fff;font-size:20px;line-height:1.4;font-weight:500;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.45)}
 body.demo .story{display:none}
 .dend{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:91;display:flex;gap:8px}
@@ -528,7 +531,7 @@ const V=[
  {id:'cnt',osm:'W32742038',n:'CN Tower',ll:[43.64256,-79.38709],t:['history'],c:45,d:90,in:1,s:'lae',wc:'yes',b:'city view',acc:'Elevators to LookOut level',lm:1},
  {id:'rip',osm:'W197447638',n:"Ripley's Aquarium",ll:[43.64248,-79.38613],t:['nature'],c:44,d:120,in:1,s:'la',wc:'yes',b:'shark tunnel'},
  {id:'eat',n:'CF Toronto Eaton Centre',ll:[43.65438,-79.38069],t:['shopping'],c:0,d:60,in:1,s:'la',oh:'Mo-Sa 10:00-21:00; Su 11:00-19:00',wc:'yes',b:'browse · free',acc:'Elevators throughout'},
- {id:'fty',osm:'W1416813033',n:'Fort York',ll:[43.63885,-79.40355],t:['history'],c:14,d:75,in:0,s:'la',oh:'Mo-Su 10:00-17:00',wc:'limited',b:'1812 fort',acc:'Gravel paths in places'},
+ {id:'fty',osm:'W1416813033',n:'Fort York',ll:[43.63885,-79.40355],t:['history'],c:0,d:75,in:0,s:'la',oh:'Mo-Su 10:00-17:00',wc:'limited',b:'1812 fort · free (Toronto History Museums)',acc:'Gravel paths in places'},
  {id:'cas',osm:'W198471666',n:'Casa Loma',ll:[43.6781,-79.40942],t:['history'],c:40,d:120,in:1,s:'la',wc:'yes',b:'castle',lm:1,acc:'Main floors via elevator'},
  {id:'bat',osm:'W22372216',n:'Bata Shoe Museum',ll:[43.66726,-79.40014],t:['history','art'],c:14,d:60,in:1,s:'la',wc:'yes',b:'4,500 years of shoes'},
  {id:'gar',osm:'W20252183',n:'Gardiner Museum',ll:[43.66816,-79.39306],t:['art'],c:15,d:60,in:1,s:'la',oh:'Mo-Su 10:00-18:00',wc:'yes',b:'ceramics'},
@@ -855,6 +858,28 @@ const planDate=()=>(dateOpts().find(o=>o.k===S.dateKey)||dateOpts()[0]).d;
 /* ================= planner ================= */
 const SPEED=()=>P.stepFree?3.6:4.6;
 function legEst(a,b){const d=km(a,b)*1.3;const walk=d/SPEED()*60;if(d>2.4)return{min:Math.round(Math.min(walk,12+d/14*60)),km:d,mode:'streetcar'};return{min:Math.max(4,Math.round(walk)),km:d,mode:P.stepFree?'roll':'walk'}}
+// ----- money: free-admission windows and TTC fares (Quick wins) -----
+// free nights, checked Dec 2026: AGO first Wednesday 6–9 pm (not July/August, free tickets booked online);
+// ROM third Tuesday 4:30–8:30 pm. Toronto History Museums (Fort York and others) are free every day.
+const FREE={ago:{wd:3,nth:1,from:1080,to:1260,skip:[7,8],l:'free first-Wednesday night, 6–9 pm (book free tickets at ago.ca)'},
+  rom:{wd:2,nth:3,from:990,to:1230,l:'free third-Tuesday night, 4:30–8:30 pm'}};
+function freeWin(v,date,a){const f=v&&FREE[v.id];if(!f||a==null||!date)return null;const m=+date.slice(5,7),day=+date.slice(8,10);
+  if((f.skip||[]).includes(m)||dow(date)!==f.wd||Math.ceil(day/7)!==f.nth)return null;return a>=f.from-10&&a<=f.to-45?f:null}
+const priceAt=(v,date,a)=>freeWin(v,date,a)?0:v.c;
+const stopC=s=>s.c??s.v.c;
+const money=n=>'$'+(Math.round(n*100)%100?n.toFixed(2):Math.round(n));
+// TTC: $3.30 a ride tapping a credit/debit card or PRESTO, and rides within two hours of the first tap are free
+const FARE=3.30,isRide=l=>!!l&&(l.mode==='streetcar'||l.mode==='transit');
+function faresOf(stops,home){
+  const rides=[];stops.forEach((s,i)=>{if((i>0||P.ship||P.car)&&isRide(s.leg))rides.push({t:s.a-s.leg.min,leg:s.leg})});
+  if(home&&isRide(home.leg))rides.push({t:home.a-home.leg.min,leg:home.leg});
+  rides.sort((x,y)=>x.t-y.t);let n=0,w=-1e9;for(const r of rides){if(r.t>w+120){n++;w=r.t;r.leg.fare=FARE}else r.leg.fare=0}
+  return{rides:rides.length,n,cost:Math.round(n*FARE*100)/100};
+}
+function planCost(){if(!PLAN)return;PLAN.stops.forEach(s=>s.c=priceAt(s.v,PLAN.date,s.a));PLAN.fare=faresOf(PLAN.stops,PLAN.home);
+  PLAN.venueCost=PLAN.stops.reduce((a,s)=>a+stopC(s),0);PLAN.cost=Math.round((PLAN.venueCost+PLAN.fare.cost)*100)/100}
+const fareTag=l=>isRide(l)&&l.fare!=null?(l.fare?' · $3.30 TTC fare':' · free transfer (2-hour window)'):'';
+const fareNote=()=>PLAN&&PLAN.fare&&PLAN.fare.n?`incl. ${money(PLAN.fare.cost)} TTC (${PLAN.fare.n} fare${PLAN.fare.n>1?'s':''})`:'';
 function todOf(m){return m<690?'m':m<840?'l':m<1050?'a':m<1170?'d':'e'}
 function carSpot(){if(!P.car)return null;if(S.carLL)return{label:S.carLabel||P.park||'Parked car',ll:S.carLL};return{label:P.park&&!/green p/i.test(P.park)?P.park:GREENP.label,ll:GREENP.ll}}
 function scoreVenue(v,ctx){
@@ -872,7 +897,7 @@ function scoreVenue(v,ctx){
     if(ws.t!=null&&ws.t<3){s-=2.5;parts.push([`${Math.round(ws.t)}°C outdoors`,-2.5])}
     if(ctx.t>sunset(ctx.date)&&!['music','nightlife','sports'].some(k=>v.t.includes(k))){s-=2;parts.push(['Outdoors after dark',-2])}}
   if(P.first&&v.lm){s+=1.2;parts.push(['First-visit landmark',1.2])}
-  if(v.ev){s+=2;parts.push(['Live event tonight (Ticketmaster)',2])}
+  if(v.ev){s+=2;parts.push([v.city?'City of Toronto event at a set time':'Live event tonight (Ticketmaster)',2])}else if(v.city){s+=.5;parts.push(['On today (City of Toronto events)',.5])}
   if((P.want||[]).includes(v.id)){s+=8;parts.push(['You named it',8])}
   if((S.include||[]).includes(v.id)){
     // an added place waits for its own time of day (a gig waits for evening) unless that time never comes today
@@ -884,6 +909,7 @@ function candidatesAt(ctx,exclude){
   const pool=[...V,...D.events];const out=[];
   for(const v of pool){
     if(ctx.used.has(v.id)||exclude.has(v.id)||avoidOf(v))continue;
+    if(v.city&&[...ctx.used].filter(id=>id.startsWith("ce")).length>=2)continue;
     if(P.stepFree&&wcOf(v)==='no')continue;
     if(P.avoidFar&&ctx.used.size&&km(ctx.prev,v.ll)>1.5)continue;
     const leg=ctx.prev?(ctx.fromShip&&!ctx.used.size?shipLeg(v.ll):legEst(ctx.prev,v.ll)):{min:0};
@@ -897,8 +923,11 @@ function candidatesAt(ctx,exclude){
     const avail=ctx.end-ctx.homeEst(v)-a;if(avail<dur){if(!v.ev&&avail>=Math.max(30,v.d*.6))dur=Math.floor(avail);else continue}
     const b=a+dur;
     if(!v.ev&&!openFor(v,ctx.date,a,b))continue;
-    const isInc=(S.include||[]).includes(v.id);if(v.c>Math.max(0,ctx.budgetLeft-(isInc?0:ctx.reserve||0)))continue;
-    const sc=scoreVenue(v,{...ctx,t:a});if(wait){sc.s-=wait/15;sc.parts.push([`Waits ${wait} min to open its best hours`,-wait/15])}out.push({v,a,b,leg,sc});
+    const pr=priceAt(v,ctx.date,a),fw=freeWin(v,ctx.date,a);
+    const isInc=(S.include||[]).includes(v.id);if(pr>Math.max(0,ctx.budgetLeft-(isInc?0:ctx.reserve||0)))continue;
+    const sc=scoreVenue(v,{...ctx,t:a});if(wait){sc.s-=wait/15;sc.parts.push([`Waits ${wait} min to open its best hours`,-wait/15])}
+    if(fw){sc.s+=2.5;sc.parts.push([`Free tonight: ${fw.l}`,2.5])}
+    if(v.ev){const w=v.start-(ctx.t+leg.min);if(w>20){sc.s-=(w-20)/15;sc.parts.push([`Waits ${Math.round(w)} min for it to start`,-(w-20)/15])}}out.push({v,a,b,leg,sc,c:pr});
   }
   return out.sort((x,y)=>y.sc.s-x.sc.s);
 }
@@ -915,16 +944,16 @@ function buildPlan(){
   const stops=[];let guard=0;
   const wantsMusic=G.total.music>0;
   while(guard++<20&&stops.length<7){
-    if(wantsMusic&&todOf(ctx.t)!=='e'&&!stops.some(s=>s.v.t.includes('music')))ctx.budgetLeft=budget-stops.reduce((a,s)=>a+s.v.c,0)-15;else ctx.budgetLeft=budget-stops.reduce((a,s)=>a+s.v.c,0);
+    if(wantsMusic&&todOf(ctx.t)!=='e'&&!stops.some(s=>s.v.t.includes('music')))ctx.budgetLeft=budget-stops.reduce((a,s)=>a+stopC(s),0)-faresOf(stops,null).cost-15;else ctx.budgetLeft=budget-stops.reduce((a,s)=>a+stopC(s),0)-faresOf(stops,null).cost;
     // money set aside for places the group added themselves but that aren't placed yet
     ctx.reserve=(S.include||[]).filter(id=>!ctx.used.has(id)&&!exclude.has(id)).reduce((a,id)=>a+((VI[id]||D.events.find(e=>e.id===id)||{}).c||0),0);
-    if(ctx.reserve)ctx.budgetLeft=budget-stops.reduce((a,s)=>a+s.v.c,0);
+    if(ctx.reserve)ctx.budgetLeft=budget-stops.reduce((a,s)=>a+stopC(s),0)-faresOf(stops,null).cost;
     const c=candidatesAt(ctx,exclude);
     if(!c.length){if(ctx.t+30+15>end)break;ctx.t+=30;continue}
     const pick=c[0];
     let a=pick.a,b=pick.b;
     if(pick.v.t.includes('music')&&todOf(a)==='e'){const lim=end-ctx.homeEst(pick.v);b=Math.max(b,Math.min(lim,a+210))}
-    const st={v:pick.v,a,b,leg:pick.leg,score:pick.sc,alts:c.slice(1,4).map(x=>x.v.id)};
+    const st={v:pick.v,a,b,c:pick.c,leg:pick.leg,score:pick.sc,alts:c.slice(1,4).map(x=>x.v.id)};
     const hi=G.M.findIndex((m,i)=>!ctx.served.has(i)&&G.eff[i][0]&&pick.v.t.includes(G.eff[i][0])&&m.answered);
     st.who=hi>=0?G.M[hi].name+"'s pick":(pick.v.t.filter(k=>G.total[k]>=2).length?'Group overlap':'Fits the route');
     if(hi>=0)ctx.served.add(hi);
@@ -937,7 +966,7 @@ function buildPlan(){
   if(ship&&last){const lg=shipLeg(last.v.ll);home={kind:'ship',label:TERMINAL.label,ll:TERMINAL.ll,a:last.b+lg.min,leg:lg}}
   else if(car&&last){const lg=legEst(last.v.ll,car.ll);home={kind:'car',label:car.label,ll:car.ll,a:last.b+lg.min,leg:lg,driver:(G.M.find(m=>m.driver)||{}).name}}
   else if(last){home={kind:'end',label:'Day wraps up',ll:last.v.ll,a:last.b,leg:{min:0,km:0}}}
-  PLAN={date,start,end,stops,home,budget,cost:stops.reduce((a,s)=>a+s.v.c,0),built:new Date(),closeId:PLAN&&PLAN.closeId,closeAt:PLAN&&PLAN.closeAt};
+  PLAN={date,start,end,stops,home,budget,cost:0,built:new Date(),closeId:PLAN&&PLAN.closeId,closeAt:PLAN&&PLAN.closeAt};planCost();
   markRisks();
   return PLAN;
 }
@@ -974,7 +1003,7 @@ function retime(){
     if(leg)h.leg=h.kind==='ship'&&leg.km>2.4?{min:Math.round(Math.min(leg.min,15+leg.km/14*60)),km:leg.km,mode:'transit'}:{min:Math.round(leg.min),km:leg.km,mode:P.stepFree?'roll':'walk'};
     const last=PLAN.stops[PLAN.stops.length-1],keep=h.kind==='ship'?(P.stepFree?25:20):10;
     if(last.b+h.leg.min>PLAN.end-keep){last.b=Math.max(last.a+(h.kind==='ship'?30:45),PLAN.end-keep-(h.kind==='ship'?0:10)-h.leg.min)}h.a=last.b+h.leg.min}
-  markRisks();
+  markRisks();planCost();
 }
 
 /* ================= live data fetchers ================= */
@@ -1003,7 +1032,11 @@ async function loadOSM(){
   catch(e){src('osm','OpenStreetMap venue tags via Nominatim','https://nominatim.openstreetmap.org/',false,e.message)}
 }
 async function loadEvents(){
-  D.events=[];if(!S.tmKey){src('tm','Ticketmaster Discovery (live events)','https://developer.ticketmaster.com/',null,'Off: add a free API key in Settings to pull tonight\'s real shows');return}
+  // the City's own events need no key; Ticketmaster shows are added on top when a key is set
+  const date0=planDate();await loadCityEvents();const raw=D.cityRaw||{events:[]};D.events=cityEventsFor(date0);
+  src('city','City of Toronto festivals & events (daily copy)','https://open.toronto.ca/dataset/festivals-events/',!raw.err&&raw.events.length>0,
+    raw.err?'Unavailable ('+raw.err+')':`${D.events.length} events on ${date0} near downtown · copied ${String(raw.updated||'').slice(0,10)}`);
+  if(!S.tmKey){src('tm','Ticketmaster Discovery (live events)','https://developer.ticketmaster.com/',null,'Off: add a free API key in Settings to pull tonight\'s real shows');return}
   const date=planDate();
   const u=`https://app.ticketmaster.com/discovery/v2/events.json?apikey=${encodeURIComponent(S.tmKey)}&latlong=43.651,-79.392&radius=8&unit=km&size=60&sort=date,asc&startDateTime=${date}T15:00:00Z&endDateTime=${addDays(date,1)}T06:00:00Z`;
   try{const j=await getJSON(u);const ev=(j._embedded&&j._embedded.events)||[];
@@ -1022,6 +1055,58 @@ async function loadMCI(){
   src('tps','Toronto Police Service · Major Crime Indicators (open data, published with a lag)','https://data.torontopolice.on.ca/',ok>0,ok?'Reported incidents within 200 m of each stop, last 12 months':'Unavailable');
 }
 
+
+/* ----- quick wins: washrooms, Bike Share and the City's free events ----- */
+// City of Toronto park washrooms, with the City's live open/closed status (JSONP: the catalogue has no CORS)
+function loadWashrooms(){return new Promise(res=>{const cb='__wash'+Date.now(),sc=document.createElement('script');
+  const fin=ok=>{clearTimeout(t);delete window[cb];sc.remove();res(ok)};
+  const t=setTimeout(()=>{src('wash','City of Toronto · park washrooms (live status)','https://open.toronto.ca/dataset/washroom-facilities/',false,'Unavailable right now');fin(false)},15000);
+  window[cb]=j=>{try{D.wash=j.result.records.map(r=>{let g=null;try{g=JSON.parse(r.geometry).coordinates}catch(e){}if(!g)return null;const af=String(r.ACCESSIBLE_FEATURES||''),ty=String(r.TYPE||'');
+      return{n:String(r.LOCATION||r.AssetName||'Public washroom').trim(),ll:[+g[1],+g[0]],open:String(r.Status)!=='0',note:String(r.Status)==='0'?String(r.Reason||'closed'):String(r.Status)==='2'?'some repairs underway':'',
+        acc:/Accessible Stall/i.test(af)||/Accessible Washroom|Universal/i.test(ty),hours:r.HOURS&&!/^(None|View)/i.test(String(r.HOURS).trim())?String(r.HOURS).trim():''}}).filter(Boolean);
+    const open=D.wash.filter(w=>w.open).length;src('wash','City of Toronto · park washrooms (live open/closed status)','https://open.toronto.ca/dataset/washroom-facilities/',true,`${open} of ${D.wash.length} open right now`);
+    if(PLAN&&(cur==='see'||cur==='trust'))go()}catch(e){src('wash','City of Toronto · park washrooms','https://open.toronto.ca/dataset/washroom-facilities/',false,e.message)}fin(true)};
+  sc.onerror=()=>{src('wash','City of Toronto · park washrooms','https://open.toronto.ca/dataset/washroom-facilities/',false,'Unavailable right now');fin(false)};
+  sc.src='https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=1c7d1063-2562-4de3-8cd3-4cef48419f6f&limit=500&callback='+cb;document.head.appendChild(sc)})}
+const daysOut=d=>Math.round((Date.parse(d)-Date.parse(torNow().date))/864e5);
+// nearest open City washroom (accessible stall if the group needs step-free) within 800 m
+function washNear(ll){if(!D.wash)return null;let best=null;const live=!DEMO.on&&(!PLAN||daysOut(PLAN.date)<=7);
+  for(const w of D.wash){if(!(w.open||(!live&&/season/i.test(w.note)))||(P.stepFree&&!w.acc))continue;const d=km(ll,w.ll);if(d<=0.8&&(!best||d<best.d))best={...w,d}}return best}
+function washLine(s){if(s.v.in||!D.wash)return '';const w=washNear(s.v.ll);
+  if(!w)return `🚻 No open City washroom within 800 m${P.stepFree?' with an accessible stall':''}${ferrySeason(PLAN.date)==='winter'?' (many close for the winter)':''}`;
+  return `🚻 ${w.n} · ${Math.round(w.d*1000/10)*10} m${w.acc?" · accessible stall":""}${w.hours?" · "+w.hours:""}${w.note&&w.open?" · "+w.note:""}`}
+
+// Bike Share Toronto: live bikes and free docks (GBFS, refreshed every 5 minutes)
+const EBIKE=new Set(['EFIT','BOOST','ASTRO']);
+async function loadBikes(){const U='https://tor.publicbikesystem.net/customer/gbfs/v2/en/';
+  try{if(!D.bikeInfo){const j=await getJSON(U+'station_information',{},15000);D.bikeInfo=new Map(j.data.stations.map(s=>[s.station_id,{n:s.name,ll:[s.lat,s.lon]}]))}
+    const j=await getJSON(U+'station_status',{},15000);
+    D.bike=j.data.stations.filter(s=>s.is_installed&&D.bikeInfo.has(s.station_id)).map(s=>{const i=D.bikeInfo.get(s.station_id),ty=s.vehicle_types_available||[];
+      return{n:i.n,ll:i.ll,bikes:s.is_renting?s.num_bikes_available:0,ebikes:s.is_renting?ty.filter(t=>EBIKE.has(t.vehicle_type_id)).reduce((a,t)=>a+t.count,0):0,docks:s.is_returning?s.num_docks_available:0}});
+    const bikes=D.bike.reduce((a,s)=>a+s.bikes,0);src('bike','Bike Share Toronto (live GBFS)','https://tor.publicbikesystem.net/customer/gbfs/v2/gbfs.json',true,`${bikes.toLocaleString()} bikes at ${D.bike.length} stations right now`);
+    if(PLAN&&cur==='see')renderSee()}
+  catch(e){src('bike','Bike Share Toronto (live GBFS)','https://tor.publicbikesystem.net/customer/gbfs/v2/gbfs.json',false,e.message)}}
+function bikeNear(ll,need){if(!D.bike)return null;let best=null;const now=!PLAN||PLAN.date===torNow().date;for(const s of D.bike){if(now&&(need==="bike"?s.bikes<1:s.docks<1))continue;const d=km(ll,s.ll);if(d<=0.5&&(!best||d<best.d))best={...s,d}}return best}
+// a Bike Share option for legs over 1.2 km (not offered when the group needs step-free routes)
+function bikeLeg(from,to,legKm){if(P.stepFree||!D.bike||legKm<1.2)return null;const a=bikeNear(from,'bike'),b=bikeNear(to,'dock');if(!a||!b)return null;
+  const min=Math.round((a.d+b.d)*1.3/4.6*60+legKm/15*60+3);return{a,b,min}}
+function bikeLine(prev,s){const k=s.leg&&s.leg.km||0;const o=bikeLeg(prev,s.v.ll,k);if(!o)return '';
+  if(PLAN&&PLAN.date!==torNow().date)return `🚲 or Bike Share, about ${o.min} min: from ${o.a.n} to ${o.b.n}`;
+  return `🚲 or Bike Share, about ${o.min} min: ${o.a.bikes} bike${o.a.bikes>1?'s':''}${o.a.ebikes?` (${o.a.ebikes} e-bike${o.a.ebikes>1?'s':''})`:''} at ${o.a.n}, ${o.b.docks} free dock${o.b.docks>1?'s':''} at ${o.b.n}`}
+
+// City of Toronto festivals & events: a daily trimmed copy (data/city-events.json, built by a GitHub Action)
+const CAT_T={'Arts/Exhibits':'art','Museum':'history','History':'history','Tour':'history','Music':'music','Live Performances':'music','Theatre':'art','Dance':'art','Film':'art','Comedy':'nightlife','Nightlife':'nightlife',
+  'Food/Culinary':'food',"Farmers' Market":'food','Artisan':'shopping','Consumer Show/Convention':'shopping','Sports':'sports','Run/Walk':'sports','Environmental':'nature','Street Festival':'food'};
+async function loadCityEvents(){if(D.cityRaw)return D.cityRaw;try{const j=await getJSON('data/city-events.json?d='+torNow().date,{},15000);D.cityRaw=j;return j}catch(e){D.cityRaw={events:[],err:e.message};return D.cityRaw}}
+function cityEventsFor(date){const raw=D.cityRaw;if(!raw||!raw.events)return[];const OUT=/park|square|garden|trail|beach|street|lane|plaza|village|downtown|harbourfront|outdoor/i;
+  return raw.events.filter(e=>e.d===date).map((e,i)=>{const t=[...new Set(e.c.map(c=>CAT_T[c]).filter(Boolean))].slice(0,2);if(!t.length)return null;
+    const len=e.b-e.a,base={id:'ce'+date.replace(/-/g,'')+i,n:e.n+(e.pl&&!e.n.includes(e.pl)?' @ '+e.pl:''),ll:e.ll,t,c:e.f?0:(e.p??15),in:OUT.test(e.pl+' '+e.n)?0:1,
+      b:(e.f?'free':e.p!=null?'$'+e.p:'tickets')+' · City of Toronto events',url:e.u,wc:e.acc?'yes':null,city:1};
+    // short shows start at a set time; long ones (exhibits, markets) can be visited any time in their window
+    if(len<=180)return{...base,ev:1,start:e.a,d:Math.max(45,len),s:todOf(e.a)};
+    const s=[...new Set(['m','l','a','d','e'].filter(k=>{for(let m=e.a;m<e.b;m+=30)if(todOf(m)===k)return true;return false}))].join('');
+    return{...base,d:Math.min(90,len),s,oh:`Mo-Su ${pad(Math.floor(e.a/60))}:${pad(e.a%60)}-${pad(Math.floor(e.b/60))}:${pad(e.b%60)}`};
+  }).filter(Boolean)}
 /* ================= map ================= */
 const map=L.map('map',{zoomControl:false,attributionControl:true,preferCanvas:false}).setView([43.6505,-79.392],14);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Esri, HERE, Garmin, © OpenStreetMap contributors · Data: Open-Meteo, TTC, OSM, Valhalla, TPS'}).addTo(map);
@@ -1050,6 +1135,8 @@ function drawPlan(){
   if(PLAN.home&&PLAN.home.kind==='ship'){const a=PLAN.stops[0];if(a){const c=[TERMINAL.ll,a.v.ll];L.polyline(c,{color:'#7cc0f5',weight:4,dashArray:'2 9',opacity:.9,lineCap:'round'}).addTo(G_.plan);all.push(...c)}
     L.marker(TERMINAL.ll,{icon:icon('pin p','⚓',30)}).bindTooltip(`${TERMINAL.label} · ${TERMINAL.addr}`,{direction:'top',offset:[0,-16]}).addTo(G_.plan)}
   PLAN.stops.forEach((s,i)=>{const m=L.marker(s.v.ll,{icon:icon('pin'+(s.risk?' risk':'')+(sel===i?' sel':''),String(i+1))}).addTo(G_.plan);m.on('click',()=>selectStop(i));m.bindTooltip(s.v.n,{direction:'top',offset:[0,-16]})});
+  PLAN.stops.forEach((s,i)=>{const w=!s.v.in&&washNear(s.v.ll);if(w)L.marker(w.ll,{icon:icon('amk','🚻',22)}).bindTooltip(`${w.n}${w.acc?' · accessible stall':''} · open`,{direction:'top',offset:[0,-10]}).addTo(G_.plan);
+    const o=i>0&&s.leg&&bikeLeg(PLAN.stops[i-1].v.ll,s.v.ll,s.leg.km);if(o){L.marker(o.a.ll,{icon:icon('amk','🚲',22)}).bindTooltip(`Bike Share · ${o.a.n}${PLAN.date===torNow().date?" · "+o.a.bikes+" bikes now":""}`,{direction:'top',offset:[0,-10]}).addTo(G_.plan);L.marker(o.b.ll,{icon:icon('amk','🅿',22)}).bindTooltip(`Bike Share · ${o.b.n}${PLAN.date===torNow().date?" · "+o.b.docks+" free docks now":""}`,{direction:'top',offset:[0,-10]}).addTo(G_.plan)}});
   if(cur==='see'&&all.length&&!drawPlan.fitted){map.fitBounds(L.latLngBounds(all).pad(.15),fitPad([380,60],[560,240]));drawPlan.fitted=true}
   updateScrubMarker();
 }
@@ -1188,7 +1275,7 @@ $('#go-see').onclick=()=>{buildPlan();routePlan();location.hash='#see'};
 
 /* ================= SEE IT ================= */
 function stopDetail(s){
-  const bits=[s.who];if(s.v.b)bits.push(s.v.b);bits.push(s.v.c?(s.v.id==='ago'?'$0–30':'$'+s.v.c):'free');
+  const bits=[s.who];if(s.v.b)bits.push(s.v.b);const fw=PLAN&&freeWin(s.v,PLAN.date,s.a);bits.push(fw?fw.l:s.v.c?(s.v.id==='ago'?'$0–30':'$'+s.v.c):'free');
   if(P.stepFree){const wc=wcOf(s.v);bits.push(wc==='yes'?'step-free':wc==='limited'?'limited access':'access not mapped')}
   if(s.v.id==='isl'&&PLAN){const tr=islandTrip(PLAN.date,s.a,s.b);if(tr)bits.push(`boats ${h12(tr.out)} out, ${h12(tr.back)} back`);bits.push(ferryLine(PLAN.date,s.a))}
   return bits.join(' · ');
@@ -1196,20 +1283,21 @@ function stopDetail(s){
 function renderSee(){
   if(!PLAN)return;const date=PLAN.date;
   $('#itin-title').textContent='Our '+DAYS[dow(date)];
-  $('#itin-cost').textContent=`$${PLAN.cost} / person`;
+  $("#itin-cost").innerHTML=`${money(PLAN.cost)} / person${fareNote()?`<small class="fare">${fareNote()}</small>`:""}`;
   const H=[];
   const sh=P.ship;
   if(sh){const f=PLAN.stops[0],l0=f?shipLeg(f.v.ll):null;
-    H.push(`<div class="stop home ship"><span class="t">${sh.dock!=null?hm(sh.dock):'—'}</span><span><div class="n">⚓ ${sh.dock!=null?'Ship docks':'Ship in port'}${sh.name?' · '+esc(sh.name):''}</div><div class="d">${esc(TERMINAL.label)}, ${esc(TERMINAL.addr)}${sh.dock!=null?` · about 45 min to get off and through the terminal${sh.late?` · running ${sh.late} min late`:''}`:''}${l0?` · then ${l0.min}-min ${esc(modeWord(l0))} to ${esc(f.v.n)}`:''}</div><div class="d sn">${esc(shipNote(PLAN.date,sh.key))}</div></span><button class="sw" type="button" data-late>${sh.late?`${sh.late} min late · +30`:'Ship late?'}</button></div>`)}
+    H.push(`<div class="stop home ship"><span class="t">${sh.dock!=null?hm(sh.dock):'—'}</span><span><div class="n">⚓ ${sh.dock!=null?'Ship docks':'Ship in port'}${sh.name?' · '+esc(sh.name):''}</div><div class="d">${esc(TERMINAL.label)}, ${esc(TERMINAL.addr)}${sh.dock!=null?` · about 45 min to get off and through the terminal${sh.late?` · running ${sh.late} min late`:''}`:''}${l0?` · then ${l0.min}-min ${esc(modeWord(l0))} to ${esc(f.v.n)}${fareTag(f.leg)}`:''}</div><div class="d sn">${esc(shipNote(PLAN.date,sh.key))}</div></span><button class="sw" type="button" data-late>${sh.late?`${sh.late} min late · +30`:'Ship late?'}</button></div>`)}
   if(!PLAN.stops.length)H.push(`<p class="note">${sh&&sh.aboard!=null&&PLAN.date===torNow().date&&torNow().min>sh.aboard-90?`All aboard is ${h12(sh.aboard)}, so there's no time left for a day ashore today. Pick Tomorrow above to plan a port day.`:'Nothing fits that window right now. Try a later hard stop, another day, or a bigger budget.'}</p>`);
   PLAN.stops.forEach((s,i)=>{let d=esc(stopDetail(s)),cls='';
     if(s.risk){cls=' risk';d=s.risk.kind==='rain'?`${s.v.in?'Indoors':'Outdoors'} · watching the weather (rain from ${h12(s.risk.at)})`:s.risk.kind==='cold'?`Outdoors · ${Math.round(s.risk.t)}°C, watching the weather`:'May be closed at this time · watching hours'}
-    const legTxt=i>0&&s.leg?`<div class="d" style="font-size:12.5px;color:#8a939b">${s.leg.mode==='streetcar'?'low-floor streetcar or ':''}${Math.round(s.leg.min)} min ${s.leg.mode==='streetcar'?'':s.leg.mode} · ${s.leg.km.toFixed(1)} km</div>`:'';
+    const xtra=[i>0?bikeLine(PLAN.stops[i-1].v.ll,s):"",washLine(s)].filter(Boolean).map(t=>`<div class="d amen">${esc(t)}</div>`).join("");
+    const legTxt=i>0&&s.leg?`<div class="d" style="font-size:12.5px;color:#8a939b">${s.leg.mode==='streetcar'?'low-floor streetcar or ':''}${Math.round(s.leg.min)} min ${s.leg.mode==="streetcar"?"":s.leg.mode} · ${s.leg.km.toFixed(1)} km${fareTag(s.leg)}</div>`:'';
     let opts='';
     if(optOpen===i){const alts=altsFor(i,false).slice(0,4);
       opts=`<div class="opts"><div class="eyebrow">Other places that fit ${hm(s.a)}–${hm(s.b)}</div>${alts.length?alts.map(o=>`<div class="opt"><span class="on2">${esc(o.v.n)}</span><span class="od">${esc(optLine(o.v,o.d1))}</span><button type="button" data-pick="${i}" data-v="${esc(o.v.id)}">Choose</button></div>`).join(''):'<span class="od note">Nothing else is open, in budget and close enough for this slot.</span>'}<button class="sw" type="button" data-swap="${i}" style="justify-self:start">Not for us: let Dayweave pick</button></div>`}
-    H.push(`<div class="stop${cls}${sel===i?' sel':''}" data-i="${i}" role="button" tabindex="0"><span class="t">${hm(s.a)}</span><span><div class="n">${esc(s.v.n)}</div><div class="d">${d}</div>${legTxt}</span><button class="sw" type="button" data-opt="${i}" aria-expanded="${optOpen===i}">${optOpen===i?'Close':'Options'}</button>${opts}</div>`)});
-  if(PLAN.home&&PLAN.home.kind==='ship'){const h=PLAN.home,buf=Math.round(PLAN.end-h.a);H.push(`<div class="stop home"><span class="t">${hm(h.a)}</span><span><div class="n">Back on board${sh&&sh.name?' the '+esc(sh.name):''}</div><div class="d">${esc(TERMINAL.label)} · ${Math.round(h.leg.min)}-min ${esc(modeWord(h.leg))}${sh&&sh.aboard!=null?` · ${buf>=0?buf+' min to spare before':'misses'} all aboard ${h12(sh.aboard)}`:''}${sh&&sh.sail!=null?` · sails ${h12(sh.sail)}`:''}</div></span><span></span></div>`)}
+    H.push(`<div class="stop${cls}${sel===i?' sel':''}" data-i="${i}" role="button" tabindex="0"><span class="t">${hm(s.a)}</span><span><div class="n">${esc(s.v.n)}</div><div class="d">${d}</div>${legTxt}${xtra}</span><button class="sw" type="button" data-opt="${i}" aria-expanded="${optOpen===i}">${optOpen===i?'Close':'Options'}</button>${opts}</div>`)});
+  if(PLAN.home&&PLAN.home.kind==='ship'){const h=PLAN.home,buf=Math.round(PLAN.end-h.a);H.push(`<div class="stop home"><span class="t">${hm(h.a)}</span><span><div class="n">Back on board${sh&&sh.name?' the '+esc(sh.name):''}</div><div class="d">${esc(TERMINAL.label)} · ${Math.round(h.leg.min)}-min ${esc(modeWord(h.leg))}${fareTag(h.leg)}${sh&&sh.aboard!=null?` · ${buf>=0?buf+' min to spare before':'misses'} all aboard ${h12(sh.aboard)}`:''}${sh&&sh.sail!=null?` · sails ${h12(sh.sail)}`:''}</div></span><span></span></div>`)}
   else if(PLAN.home&&PLAN.home.kind==='car'){const buf=PLAN.end-PLAN.home.a;H.push(`<div class="stop home"><span class="t">${hm(PLAN.home.a)}</span><span><div class="n">Back at ${esc(PLAN.home.driver?PLAN.home.driver+"'s":'the')} car</div><div class="d">${esc(PLAN.home.label)} · ${buf>=0?Math.round(buf)+' min buffer before '+h12(PLAN.end).replace(' pm','').replace(' am',''):'over the hard stop'}</div></span><span></span></div>`)}
   $('#stops').innerHTML=H.join('');
   const totalKm=D.routeLegs?D.routeLegs.reduce((a,l)=>a+l.km,0):null;
@@ -1249,7 +1337,7 @@ function optLine(v,d){const bits=[(v.t||[]).map(k=>INT[k]).slice(0,2).join(' + '
 function useVenue(i,v){
   const s=PLAN.stops[i],next=PLAN.stops[i+1];
   s.v=v;let b=s.a+Math.max(45,v.d);if(next)b=Math.min(b,next.a-legEst(v.ll,next.v.ll).min);s.b=Math.max(s.a+30,b);
-  s.who='Your choice';s.risk=null;PLAN.cost=PLAN.stops.reduce((a,x)=>a+x.v.c,0);
+  s.who='Your choice';s.risk=null;s.c=null;planCost();
   S.include=[...new Set([...(S.include||[]),v.id])];S.exclude=(S.exclude||[]).filter(x=>x!==v.id);save();
   optOpen=-1;markRisks();toast(`${v.n} is in the plan at ${h12(s.a)}.`);routePlan();renderSee();
 }
@@ -1355,7 +1443,7 @@ function altsFor(i,indoorOnly){
   for(const v of V){if(used.has(v.id)||avoidOf(v)||(S.exclude||[]).includes(v.id))continue;if(P.stepFree&&wcOf(v)==='no')continue;
     if(indoorOnly&&!v.in)continue;
     if(!openFor(v,PLAN.date,s.a,s.a+Math.min(dur,v.d)))continue;
-    const budgetLeft=PLAN.budget-PLAN.cost+s.v.c;if(v.c>budgetLeft)continue;
+    const budgetLeft=PLAN.budget-PLAN.cost+stopC(s);if(priceAt(v,PLAN.date,s.a)>budgetLeft)continue;
     const d1=prev?km(prev.v.ll,v.ll):0,d2=next?km(v.ll,next.v.ll):0;if(d1>2.5||d2>3)continue;
     const served=new Set();G.M.forEach((m,k)=>{if(!s.who.startsWith(m.name+"'s"))served.add(k)});
     const sc=scoreVenue(v,{G,t:s.a,date:PLAN.date,prev:prev?prev.v.ll:null,served,lastMeal:-999,end:PLAN.end});
@@ -1382,7 +1470,7 @@ function renderAdapt(){
     if(sw){const who=s.who.endsWith("'s pick")?s.who.replace("'s pick",''):null;const wcU=S.members.find(m=>m.wc);
       H+=`<div class="wasnow"><div class="was"><div class="k">WAS</div><div class="v">${esc(s.v.n)}</div><div class="s">${s.v.in?'Indoors':'Outdoors'} · ${s.v.c?'$'+s.v.c:'free'}</div></div><div class="now"><div class="k">NOW</div><div class="v">${esc(sw.v.n)}</div><div class="s">${sw.v.in?'Indoors':'Outdoors'}${P.stepFree&&wcOf(sw.v)==='yes'?' · step-free':''} · ${sw.v.id==='ago'?'$0–30':sw.v.c?'$'+sw.v.c:'free'}</div></div></div>
       <ul class="why">${who&&sw.sc.parts.some(p=>p[0].startsWith(who))?`<li>It's still ${esc(who)}'s highlight.</li>`:who?`<li>${esc(who)}'s pick moves indoors with the closest match to what they chose.</li>`:''}
-      <li>Budget is still under the cap at $${PLAN.cost-s.v.c+sw.v.c} a person.</li>
+      <li>Budget is still under the cap at ${money(PLAN.cost-stopC(s)+priceAt(sw.v,PLAN.date,s.a))} a person${PLAN.fare&&PLAN.fare.n?" (TTC fares included)":""}.</li>
       ${PENDING.d1<1.2&&t>0?`<li>It's a ${Math.round(PENDING.d1*1.3/SPEED()*60)}-minute ${P.stepFree?'roll':'walk'} from ${esc(PLAN.stops[t-1].v.n)}, so no transit is needed${S.sim.elev&&wcU?' (Osgoode stays off the route)':''}.</li>`:''}
       ${P.stepFree?`<li>Step-free: ${esc(wcOf(sw.v)||'not mapped')}${sw.v.acc?' · '+esc(sw.v.acc):''}.</li>`:''}</ul>
       <div class="acts"><button class="btn-dark" type="button" id="doswap">Swap it · tell the group</button><button class="btn-ghost" type="button" id="dowhy">Why?</button></div><div id="whybox"></div>`}
@@ -1414,7 +1502,7 @@ function drawAdapt(){
 }
 function applySwap(){
   const p=PENDING;if(!p)return;const s=PLAN.stops[p.i];const old=s.v;
-  s.v=p.v;s.b=s.a+Math.min(s.b-s.a,Math.max(45,p.v.d));s.risk=null;PLAN.cost=PLAN.stops.reduce((a,x)=>a+x.v.c,0);
+  s.v=p.v;s.b=s.a+Math.min(s.b-s.a,Math.max(45,p.v.d));s.risk=null;s.c=null;planCost();
   if(S.sim.close&&PLAN.closeId===old.id)PLAN.closeId=null;
   const who=s.who.endsWith("'s pick")?s.who.replace("'s pick",''):null;
   const lines=[];S.members.slice(1).forEach(m=>{if(!m.answered){lines.push({n:m.name,t:'seen',seen:1});return}
@@ -1439,7 +1527,7 @@ function renderTrust(){
   $('#t-stops').innerHTML=PLAN.stops.map((s,i)=>{const wc=wcOf(s.v),osm=D.osm[s.v.osm],w=wx(date,s.a),open=s.v.ev?true:openFor(s.v,date,s.a,s.b),c=closeTime(s.v,date,s.a);
     const wcTxt=wc==='yes'?`<span class="ok">Step-free</span>`:wc==='limited'?`<span class="unk">Limited access</span>`:wc==='no'?`<span class="bad">Not step-free</span>`:`<span class="unk">Not mapped · call ahead</span>`;
     const mc=D.mci[s.v.id];
-    return `<div class="trow"><span class="tt">${hm(s.a)}</span><span><b>${esc(s.v.n)}</b> · ${s.v.c?'$'+s.v.c:'free'}<br>
+    return `<div class="trow"><span class="tt">${hm(s.a)}</span><span><b>${esc(s.v.n)}</b> · ${freeWin(s.v,PLAN.date,s.a)?"free tonight":stopC(s)?"$"+stopC(s):"free"}<br>
      ${P.stepFree||wc?wcTxt+` <span class="mini" style="color:#7b848c">(${osm&&osm.wc?'OSM wheelchair='+esc(osm.wc):s.v.wc?'Dayweave venue notes':'no OSM tag'})</span>${s.v.acc?'<br><span class="note">'+esc(s.v.acc)+'</span>':''}<br>`:''}
      ${open?`<span class="ok">Open</span> ${hm(s.a)}–${hm(s.b)}${c?` · closes ${h12(c)}`:''}`:`<span class="bad">Hours conflict</span>`} <span class="mini" style="color:#7b848c">(${osm&&osm.oh?'OSM opening_hours':s.v.oh?'venue hours on file':s.v.ev?'Ticketmaster start time':'hours not listed'})</span><br>
      ${s.v.in?'Indoors':'Outdoors'} · ${w.t!=null?Math.round(w.t)+'°C, rain '+w.p+'%':'forecast pending'}${s.a>=ss?' · after dark':''}
@@ -1447,7 +1535,7 @@ function renderTrust(){
      ${s.v.url?`<br><a href="${esc(s.v.url)}" target="_blank" rel="noopener">Tickets</a>`:''}</span></div>`}).join('')||'<p class="note">No stops yet.</p>';
   const h=PLAN.home;
   $('#t-home').innerHTML=h&&h.kind==='ship'?`<div class="trow"><span class="tt">${hm(h.a)}</span><span><b>Back on board</b> · ${esc(TERMINAL.label)}, ${esc(TERMINAL.addr)}<br>${Math.round(h.leg.min)}-min ${esc(modeWord(h.leg))} · ${h.leg.km.toFixed(1)} km from ${esc(PLAN.stops[PLAN.stops.length-1].v.n)}${h.leg.mode==='transit'?' (TTC estimate; a taxi is usually quicker)':''}<br>${P.ship.aboard!=null?(PLAN.end-h.a>=0?`<span class="ok">${Math.round(PLAN.end-h.a)} min to spare</span> before all aboard at ${h12(PLAN.end)}`:`<span class="bad">Misses all aboard by ${Math.round(h.a-PLAN.end)} min</span>`):'The ship stays overnight, so there is no all-aboard time today.'}${P.ship.sail!=null?` · sails ${h12(P.ship.sail)}`:''}<br><span class="note">${esc(shipNote(PLAN.date,P.ship.key))}</span></span></div>`:h&&h.kind==='car'?`<div class="trow"><span class="tt">${hm(h.a)}</span><span><b>Back at ${esc(h.driver?h.driver+"'s":'the')} car</b> · ${esc(h.label)}<br>${Math.round(h.leg.min)} min ${h.leg.mode||'walk'} · ${h.leg.km.toFixed(1)} km from ${esc(PLAN.stops[PLAN.stops.length-1].v.n)}<br>${PLAN.end-h.a>=0?`<span class="ok">${Math.round(PLAN.end-h.a)}-minute buffer</span> before the ${h12(PLAN.end)} hard stop`:`<span class="bad">Runs ${Math.round(h.a-PLAN.end)} min past</span> the hard stop`}<br>${h.a>=ss?`After dark (sunset ${h12(ss)}): route requested with Valhalla's lit-street preference.`:''}</span></div>`:`<p class="note">No car or hard stop given. Add "back to my car at Union Station by 10" to the sentence to get a timed journey home.</p>`;
-  const order=['wx','ttc','osm','valhalla','tm','tps','greenp','ports','ferry'];
+  const order=['wx','ttc','osm','valhalla','city','tm','tps','wash','bike','fares','greenp','ports','ferry'];
   $('#t-src').innerHTML=order.filter(k=>D.sources[k]).map(k=>{const x=D.sources[k];return `<div class="src"><span class="sd" style="background:${x.ok===true?'#7fbf2a':x.ok===false?'#f07b52':'#c5bfb3'}"></span><span><b>${esc(x.label)}</b><br>${esc(x.detail||'')}</span><span class="when">${x.at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})}</span></div>`}).join('')+
    `<div class="src"><span class="sd" style="background:#f07b52"></span><span><b>Community street reports</b><br>${(S.reports||[]).length} report(s) made on this device; routes avoid them.</span><span class="when">local</span></div>`+
    `<p class="note" style="margin:10px 0 0">Each row is the audit trail: the plan above was built from these sources at these times. Simulated what-ifs are labelled wherever they appear.</p>`;
@@ -1691,6 +1779,7 @@ $('#alpanel').addEventListener('change',e=>{const k=e.target.dataset.alt;if(!k)r
   if(k==='notif'&&v){if(!('Notification' in window)){toast('This browser has no notifications.');e.target.checked=false;return}Notification.requestPermission().then(r=>{S.al.notif=r==='granted';save();if(r!=='granted')toast('Notifications were not allowed. You can change this in the browser’s site settings.');renderAlertPanel()});return}
   if(k==='gps'){gpsOn(v);return}
   S.al[k]=v;save();if(k==='sound'&&!v)alarmStop();if(k==='sound'&&v){audio();chime('info')}renderAlertPanel()});
+src('fares','TTC fares and free-admission nights (checked Dec 2026)','https://www.ttc.ca/Fares-and-passes',true,'$3.30 a ride with a card or PRESTO, free transfers for 2 hours · AGO free first-Wednesday nights, ROM free third-Tuesday nights, Toronto History Museums always free');
 src('greenp','Green P rate periods (City of Toronto open data, 2019 snapshot bundled in the app)','https://open.toronto.ca/dataset/green-p-parking/',true,`${GP.length} downtown lots with day/night rate times`);
 
 /* ================= live ferry counts + cruise schedule (roadmap Phase 2) ================= */
@@ -1733,7 +1822,8 @@ async function demoRun(){
   DEMO.on=true;DEMO.stop=false;DEMO.paused=false;document.body.classList.add('demo');$('#modal').innerHTML='';
   S={...S,prompt:'',dateKey:'demo',members:null,approvals:null,exclude:[],include:[],reports:[],thread:[],carLL:null,carLabel:null,shipLate:0,
     sim:{rain:false,elev:false,close:false},alFired:{},alAck:{},al:{on:true,sound:DEMO.sound,voice:DEMO.sound,vib:false,notif:false,gps:false}};
-  D.sun[DEMO.date]=20*60+46;DEMO.clock=8*60+50;tick();PLAN=null;D.routeLegs=null;AL.panel=false;renderAlertPanel();AL.back.clearLayers();audio();
+  D.sun[DEMO.date]=20*60+46;DEMO.clock=8*60+50;D.events=cityEventsFor(DEMO.date);// only the demo date’s own events, so every take matches
+  tick();PLAN=null;D.routeLegs=null;AL.panel=false;renderAlertPanel();AL.back.clearLayers();audio();
   try{
     // 1 Ask: one sentence
     location.hash='#ask';await dwait(500);
@@ -1813,8 +1903,9 @@ P=parse(S.prompt);if(!S.members)syncMembers();
 go();
 updateBell();
 setInterval(()=>loadFerry().then(()=>{if(cur==='see'&&PLAN)renderSee()}),15*60000);
-Promise.allSettled([loadWeather(),loadTTC(),loadOSM(),loadEvents(),loadFerry()]).then(()=>{renderLayerStatus();if(cur!=='ask'){buildPlan();routePlan();go()}else drawCandidates();setTimeout(alertTick,1500);if(new URLSearchParams(location.search).has('demo'))demoCard()});
+Promise.allSettled([loadWeather(),loadTTC(),loadOSM(),loadEvents(),loadFerry(),loadWashrooms(),loadBikes()]).then(()=>{renderLayerStatus();if(cur!=='ask'){buildPlan();routePlan();go()}else drawCandidates();setTimeout(alertTick,1500);if(new URLSearchParams(location.search).has('demo'))demoCard()});
 setInterval(loadTTC,30000);
+setInterval(loadBikes,5*60000);setInterval(()=>{if(PLAN)loadWashrooms()},30*60000);
 setInterval(()=>{loadWeather().then(()=>{if(PLAN){markRisks();if(cur==='see')renderSee();if(cur==='adapt')renderAdapt()}})},10*60000);
 </script>
 </body>
