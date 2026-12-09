@@ -66,7 +66,7 @@ The final demo is a **video**, so the first item is built for recording.
   - **Space** pauses, **→** skips ahead, **Esc** stops; "Play again" and "Exit demo" at the end
   - nothing is saved, so the group's real plan is untouched
 - ⬜ **Shared live plan:** see Phase 4. Everyone answers on their own phone, votes on swaps and gets the same alerts
-- ⬜ **Live TTC elevator outages:** reroute step-free plans around stations with an elevator out, replacing the simulated "Osgoode elevator out" (first check the app can read TTC's elevator status)
+- ✅ **Live TTC elevator outages** (shipped 2026-12-09): a GitHub Action copies TTC's elevator and escalator alerts every 15 minutes to the `live-data` branch (browsers can't read alerts.ttc.ca directly). For step-free groups, any stop within 450 m of a station with an elevator out gets a ♿ line under it, an orange ♿ pin on the map and a "TTC (live)" entry in Adapt. It flags the station rather than rerouting the day. The video demo still uses the simulated "Osgoode elevator out" so every take looks the same.
 
 ## ✅ Quick wins (no keys needed), shipped 2026-12-09
 - ✅ **Washrooms:** the nearest open City park washroom for each outdoor stop, with an accessible stall when the group needs step-free, hours, and a 🚻 pin on the map. Uses the City's live open/closed status for the next 7 days; for later dates, seasonal closures are ignored
@@ -103,6 +103,7 @@ The final demo is a **video**, so the first item is built for recording.
 ---
 
 ## Change log
+- **2026-12-09:** Live TTC elevator outages: copied every 15 min to the live-data branch; step-free plans flag stops near a station with an elevator out (stop line, map pin, Adapt, Trust).
 - **2026-12-09:** Time ranges fixed: "10am until 8pm" now sets the start, and "11am to 7pm", "6-11pm", "between 11 and 5" set both ends (before, ranges were missed or only half read).
 - **2026-12-09:** Quick wins shipped: washrooms (live status), Bike Share (live), free City of Toronto events (daily GitHub Action copy), TTC fares in the budget, AGO/ROM free nights, Fort York free.
 - **2026-12-09:** Demo mode for the video shipped: `?demo` or Settings plays a whole port day in about 90 seconds with captions, the same way every take.

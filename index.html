@@ -267,6 +267,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--lime);hei
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:var(--dark);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);border:1px solid var(--line2)}
 .stop .d.amen{font-size:12.5px;color:#7d8a95;margin-top:2px}
 .amk{width:22px;height:22px;border-radius:50%;background:rgba(15,25,35,.92);border:1px solid #3a4a58;display:grid;place-items:center;font-size:12px;line-height:1}
+.amk.warn{border-color:#f07b52;background:#3a1d14}
 #itin-cost .fare{display:block;font-size:11px;font-weight:400;opacity:.7;text-align:right}
 .dcap{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:90;width:max-content;max-width:min(880px,92vw);padding:14px 24px;border-radius:16px;background:rgba(8,14,20,.92);border:1px solid rgba(200,242,90,.35);color:#fff;font-size:20px;line-height:1.4;font-weight:500;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.45)}
 body.demo .story{display:none}
@@ -1126,6 +1127,30 @@ function cityEventsFor(date){const raw=D.cityRaw;if(!raw||!raw.events)return[];c
     const s=[...new Set(['m','l','a','d','e'].filter(k=>{for(let m=e.a;m<e.b;m+=30)if(todOf(m)===k)return true;return false}))].join('');
     return{...base,d:Math.min(90,len),s,oh:`Mo-Su ${pad(Math.floor(e.a/60))}:${pad(e.a%60)}-${pad(Math.floor(e.b/60))}:${pad(e.b%60)}`};
   }).filter(Boolean)}
+
+/* ----- live TTC elevator outages (Top picks) ----- */
+// TTC subway stations (OpenStreetMap, Dec 2026), to place each outage on the map
+const STATIONS='Bathurst|43.66593|-79.41124;Bay|43.67019|-79.39027;Bayview|43.7668|-79.38738;Bessarion|43.76913|-79.37658;Bloor-Yonge|43.67079|-79.38569;Broadview|43.67699|-79.35822;Castle Frank|43.6735|-79.36905;Cedarvale|43.69924|-79.43611;Chester|43.67823|-79.35251;Christie|43.66411|-79.4184;College|43.66066|-79.3828;Coxwell|43.68415|-79.32304;Davisville|43.69794|-79.39729;Don Mills|43.77535|-79.34594;Donlands|43.68103|-79.33779;Downsview Park|43.7536|-79.47841;Dufferin|43.66026|-79.43539;Dundas West|43.65694|-79.45304;Dupont|43.6747|-79.40698;Eglinton|43.70676|-79.39857;Finch|43.7813|-79.4159;Finch West|43.76397|-79.49154;Glencairn|43.70865|-79.44069;Greenwood|43.68256|-79.33027;High Park|43.65387|-79.46686;Highway 407|43.78331|-79.52309;Islington|43.64534|-79.52482;Jane|43.64992|-79.48385;Keele|43.65557|-79.45958;Kennedy|43.73243|-79.26375;King|43.64895|-79.37775;Kipling|43.63762|-79.53551;Lansdowne|43.65911|-79.44279;Lawrence|43.72635|-79.40247;Lawrence West|43.71522|-79.44391;Leslie|43.77107|-79.36563;Main Street|43.68905|-79.3016;Museum|43.66685|-79.39335;North York Centre|43.76868|-79.41263;Old Mill|43.64983|-79.49433;Osgoode|43.6508|-79.38654;Ossington|43.66238|-79.42633;Pape|43.67992|-79.3449;Pioneer Village|43.77686|-79.50928;Queen|43.65291|-79.37946;Queen\'s Park|43.65968|-79.39019;Rosedale|43.67645|-79.38845;Royal York|43.64818|-79.5113;Runnymede|43.6517|-79.476;Sheppard West|43.7493|-79.46225;Sheppard-Yonge|43.76145|-79.41091;Sherbourne|43.67228|-79.37639;Spadina|43.66854|-79.4047;St. Andrew|43.64779|-79.38487;St. Clair|43.68795|-79.39369;St. Clair West|43.685|-79.41531;St. George|43.66844|-79.39884;St. Patrick|43.65482|-79.38827;Summerhill|43.68168|-79.3905;TMU|43.65654|-79.38102;Union|43.64564|-79.38021;Vaughan Metropolitan Centre|43.79424|-79.52746;Victoria Park|43.69489|-79.28876;Warden|43.71112|-79.27904;Wellesley|43.66552|-79.3838;Wilson|43.73448|-79.45006;Woodbine|43.68641|-79.31262;York Mills|43.74404|-79.40607;York University|43.77412|-79.49963;Yorkdale|43.72464|-79.4475'
+  .split(';').map(x=>{const[n,a,b]=x.split('|');return{n,ll:[+a,+b]}});
+const stKey=s=>String(s).toLowerCase().replace(/\bstation\b/g,'').replace(/[^a-z0-9]/g,'');
+const ST_BY=new Map(STATIONS.map(s=>[stKey(s.n),s]));
+// alerts.ttc.ca can't be read by browsers, so a GitHub Action copies it every 15 minutes to the live-data branch
+async function loadElevators(){const U='https://raw.githubusercontent.com/thatoneasiandiscord-art/dayweave/live-data/ttc-elevators.json';
+  const L_='TTC elevator & escalator outages (copied from TTC service alerts every 15 min)',W='https://www.ttc.ca/service-advisories';
+  try{const j=await getJSON(U+'?t='+Math.floor(Date.now()/300000),{},15000);
+    D.elev=(j.items||[]).map(x=>({...x,st:ST_BY.get(stKey(x.station))||null}));
+    const n=D.elev.filter(x=>x.type==='elevator').length,age=Math.max(0,Math.round((Date.now()-Date.parse(j.updated))/60000));
+    src('elev',L_,W,true,`${n} elevator${n===1?'':'s'} out across the subway right now${n?' ('+[...new Set(D.elev.filter(x=>x.type==='elevator').map(x=>x.station))].join(', ')+')':''} · copied ${age<2?'just now':age+' min ago'}`);
+    if(PLAN&&(cur==='see'||cur==='adapt'||cur==='trust'))go()}
+  catch(e){D.elev=null;src('elev',L_,W,false,'Unavailable ('+e.message+'); step-free plans fall back to street-level routes')}}
+// elevators out at stations near a place (450 m); not used in the video demo, which must look the same every take
+function elevNear(ll,r=0.45){if(!D.elev||DEMO.on)return[];return D.elev.filter(x=>x.type==='elevator'&&x.st&&km(ll,x.st.ll)<=r).map(x=>({...x,d:km(ll,x.st.ll)})).sort((a,b)=>a.d-b.d)}
+const elevWhat=x=>x.what.replace(/^elevator\s+\S+\s+out of service\s*/i,'').replace(/\s*(while we perform maintenance|due to [^.]*)\.?.*$/i,'').trim();
+function elevLine(s){if(!P.stepFree)return '';const x=elevNear(s.v.ll)[0];if(!x)return '';
+  return `♿ ${x.st.n} station (${Math.round(x.d*1000/10)*10} m): elevator out ${elevWhat(x)}${x.back?', back '+x.back.replace(/, \d{4}$/,''):''}. Arrive by low-floor streetcar or on the street, not by subway here`}
+// outages that touch this plan: near any stop, the ship terminal or the car
+function elevForPlan(){if(!PLAN||!P.stepFree)return[];const pts=PLAN.stops.map(s=>s.v.ll);if(PLAN.home&&PLAN.home.ll)pts.push(PLAN.home.ll);
+  const seen=new Set(),out=[];for(const p of pts)for(const x of elevNear(p))if(!seen.has(x.station+x.code)){seen.add(x.station+x.code);out.push(x)}return out}
 /* ================= map ================= */
 const map=L.map('map',{zoomControl:false,attributionControl:true,preferCanvas:false}).setView([43.6505,-79.392],14);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Esri, HERE, Garmin, © OpenStreetMap contributors · Data: Open-Meteo, TTC, OSM, Valhalla, TPS'}).addTo(map);
@@ -1156,6 +1181,7 @@ function drawPlan(){
   PLAN.stops.forEach((s,i)=>{const m=L.marker(s.v.ll,{icon:icon('pin'+(s.risk?' risk':'')+(sel===i?' sel':''),String(i+1))}).addTo(G_.plan);m.on('click',()=>selectStop(i));m.bindTooltip(s.v.n,{direction:'top',offset:[0,-16]})});
   PLAN.stops.forEach((s,i)=>{const w=!s.v.in&&washNear(s.v.ll);if(w)L.marker(w.ll,{icon:icon('amk','🚻',22)}).bindTooltip(`${w.n}${w.acc?' · accessible stall':''} · open`,{direction:'top',offset:[0,-10]}).addTo(G_.plan);
     const o=i>0&&s.leg&&bikeLeg(PLAN.stops[i-1].v.ll,s.v.ll,s.leg.km);if(o){L.marker(o.a.ll,{icon:icon('amk','🚲',22)}).bindTooltip(`Bike Share · ${o.a.n}${PLAN.date===torNow().date?" · "+o.a.bikes+" bikes now":""}`,{direction:'top',offset:[0,-10]}).addTo(G_.plan);L.marker(o.b.ll,{icon:icon('amk','🅿',22)}).bindTooltip(`Bike Share · ${o.b.n}${PLAN.date===torNow().date?" · "+o.b.docks+" free docks now":""}`,{direction:'top',offset:[0,-10]}).addTo(G_.plan)}});
+  elevForPlan().forEach(x=>L.marker(x.st.ll,{icon:icon('amk warn','♿',22)}).bindTooltip(`${x.st.n} station · elevator out ${elevWhat(x)}`,{direction:'top',offset:[0,-10]}).addTo(G_.plan));
   if(cur==='see'&&all.length&&!drawPlan.fitted){map.fitBounds(L.latLngBounds(all).pad(.15),fitPad([380,60],[560,240]));drawPlan.fitted=true}
   updateScrubMarker();
 }
@@ -1310,7 +1336,7 @@ function renderSee(){
   if(!PLAN.stops.length)H.push(`<p class="note">${sh&&sh.aboard!=null&&PLAN.date===torNow().date&&torNow().min>sh.aboard-90?`All aboard is ${h12(sh.aboard)}, so there's no time left for a day ashore today. Pick Tomorrow above to plan a port day.`:'Nothing fits that window right now. Try a later hard stop, another day, or a bigger budget.'}</p>`);
   PLAN.stops.forEach((s,i)=>{let d=esc(stopDetail(s)),cls='';
     if(s.risk){cls=' risk';d=s.risk.kind==='rain'?`${s.v.in?'Indoors':'Outdoors'} · watching the weather (rain from ${h12(s.risk.at)})`:s.risk.kind==='cold'?`Outdoors · ${Math.round(s.risk.t)}°C, watching the weather`:'May be closed at this time · watching hours'}
-    const xtra=[i>0?bikeLine(PLAN.stops[i-1].v.ll,s):"",washLine(s)].filter(Boolean).map(t=>`<div class="d amen">${esc(t)}</div>`).join("");
+    const xtra=[elevLine(s),i>0?bikeLine(PLAN.stops[i-1].v.ll,s):"",washLine(s)].filter(Boolean).map(t=>`<div class="d amen">${esc(t)}</div>`).join("");
     const legTxt=i>0&&s.leg?`<div class="d" style="font-size:12.5px;color:#8a939b">${s.leg.mode==='streetcar'?'low-floor streetcar or ':''}${Math.round(s.leg.min)} min ${s.leg.mode==="streetcar"?"":s.leg.mode} · ${s.leg.km.toFixed(1)} km${fareTag(s.leg)}</div>`:'';
     let opts='';
     if(optOpen===i){const alts=altsFor(i,false).slice(0,4);
@@ -1450,6 +1476,7 @@ function detect(){
     if(s.risk&&s.risk.kind==='closed')changes.push({b:S.sim.close?'SIMULATED':'PROPRIETARY',cls:S.sim.close?'sim':'prop',t:`${s.v.n} ${S.sim.close?'posted early closing today (simulated)':'is not open for this time slot ('+(ohOf(s.v)||'hours unknown')+')'}.`})});
   const wcU=S.members.find(m=>m.wc);
   if(S.sim.elev)changes.push({b:'SIMULATED',cls:'sim',t:`TTC: the elevator at Osgoode station is out of service, so that stop isn't step-free${wcU?' for '+wcU.name:''}.`});
+  elevForPlan().forEach(x=>changes.push({b:'PUBLIC',info:1,t:`TTC (live): elevator out at ${x.st.n} station, ${elevWhat(x)}. It's ${Math.round(x.d*1000/10)*10} m from the plan, so Dayweave keeps ${wcU?wcU.name:'the group'} on street-level and low-floor streetcar routes there.`}));
   const near=(S.reports||[]).filter(r=>PLAN.stops.some(s=>km(r.ll,s.v.ll)<0.15));near.forEach(r=>changes.push({b:'COMMUNITY',cls:'comm',t:`Street report near the route: ${r.type}. Route goes around it.`}));
   const rel=D.ttcMsg.filter(m=>TTC_ROUTES.includes(m.route)||/elevator/i.test(m.text)).slice(0,2);rel.forEach(m=>changes.push({b:'PUBLIC',t:`TTC ${m.route}: ${m.text}`,info:1}));
   return{changes,target};
@@ -1554,7 +1581,7 @@ function renderTrust(){
      ${s.v.url?`<br><a href="${esc(s.v.url)}" target="_blank" rel="noopener">Tickets</a>`:''}</span></div>`}).join('')||'<p class="note">No stops yet.</p>';
   const h=PLAN.home;
   $('#t-home').innerHTML=h&&h.kind==='ship'?`<div class="trow"><span class="tt">${hm(h.a)}</span><span><b>Back on board</b> · ${esc(TERMINAL.label)}, ${esc(TERMINAL.addr)}<br>${Math.round(h.leg.min)}-min ${esc(modeWord(h.leg))} · ${h.leg.km.toFixed(1)} km from ${esc(PLAN.stops[PLAN.stops.length-1].v.n)}${h.leg.mode==='transit'?' (TTC estimate; a taxi is usually quicker)':''}<br>${P.ship.aboard!=null?(PLAN.end-h.a>=0?`<span class="ok">${Math.round(PLAN.end-h.a)} min to spare</span> before all aboard at ${h12(PLAN.end)}`:`<span class="bad">Misses all aboard by ${Math.round(h.a-PLAN.end)} min</span>`):'The ship stays overnight, so there is no all-aboard time today.'}${P.ship.sail!=null?` · sails ${h12(P.ship.sail)}`:''}<br><span class="note">${esc(shipNote(PLAN.date,P.ship.key))}</span></span></div>`:h&&h.kind==='car'?`<div class="trow"><span class="tt">${hm(h.a)}</span><span><b>Back at ${esc(h.driver?h.driver+"'s":'the')} car</b> · ${esc(h.label)}<br>${Math.round(h.leg.min)} min ${h.leg.mode||'walk'} · ${h.leg.km.toFixed(1)} km from ${esc(PLAN.stops[PLAN.stops.length-1].v.n)}<br>${PLAN.end-h.a>=0?`<span class="ok">${Math.round(PLAN.end-h.a)}-minute buffer</span> before the ${h12(PLAN.end)} hard stop`:`<span class="bad">Runs ${Math.round(h.a-PLAN.end)} min past</span> the hard stop`}<br>${h.a>=ss?`After dark (sunset ${h12(ss)}): route requested with Valhalla's lit-street preference.`:''}</span></div>`:`<p class="note">No car or hard stop given. Add "back to my car at Union Station by 10" to the sentence to get a timed journey home.</p>`;
-  const order=['wx','ttc','osm','valhalla','city','tm','tps','wash','bike','fares','greenp','ports','ferry'];
+  const order=['wx','ttc','elev','osm','valhalla','city','tm','tps','wash','bike','fares','greenp','ports','ferry'];
   $('#t-src').innerHTML=order.filter(k=>D.sources[k]).map(k=>{const x=D.sources[k];return `<div class="src"><span class="sd" style="background:${x.ok===true?'#7fbf2a':x.ok===false?'#f07b52':'#c5bfb3'}"></span><span><b>${esc(x.label)}</b><br>${esc(x.detail||'')}</span><span class="when">${x.at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})}</span></div>`}).join('')+
    `<div class="src"><span class="sd" style="background:#f07b52"></span><span><b>Community street reports</b><br>${(S.reports||[]).length} report(s) made on this device; routes avoid them.</span><span class="when">local</span></div>`+
    `<p class="note" style="margin:10px 0 0">Each row is the audit trail: the plan above was built from these sources at these times. Simulated what-ifs are labelled wherever they appear.</p>`;
@@ -1922,9 +1949,9 @@ P=parse(S.prompt);if(!S.members)syncMembers();
 go();
 updateBell();
 setInterval(()=>loadFerry().then(()=>{if(cur==='see'&&PLAN)renderSee()}),15*60000);
-Promise.allSettled([loadWeather(),loadTTC(),loadOSM(),loadEvents(),loadFerry(),loadWashrooms(),loadBikes()]).then(()=>{renderLayerStatus();if(cur!=='ask'){buildPlan();routePlan();go()}else drawCandidates();setTimeout(alertTick,1500);if(new URLSearchParams(location.search).has('demo'))demoCard()});
+Promise.allSettled([loadWeather(),loadTTC(),loadOSM(),loadEvents(),loadFerry(),loadWashrooms(),loadBikes(),loadElevators()]).then(()=>{renderLayerStatus();if(cur!=='ask'){buildPlan();routePlan();go()}else drawCandidates();setTimeout(alertTick,1500);if(new URLSearchParams(location.search).has('demo'))demoCard()});
 setInterval(loadTTC,30000);
-setInterval(loadBikes,5*60000);setInterval(()=>{if(PLAN)loadWashrooms()},30*60000);
+setInterval(loadBikes,5*60000);setInterval(loadElevators,5*60000);setInterval(()=>{if(PLAN)loadWashrooms()},30*60000);
 setInterval(()=>{loadWeather().then(()=>{if(PLAN){markRisks();if(cur==='see')renderSee();if(cur==='adapt')renderAdapt()}})},10*60000);
 </script>
 </body>
