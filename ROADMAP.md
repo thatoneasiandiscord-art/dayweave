@@ -56,6 +56,19 @@ Try it with the **Cruise port day** button under the sentence box.
 - ✅ Places you name in the sentence ("the Island", "the ROM") now get a boost in the plan
 - ⬜ Live ship position (AIS) 🔑: aisstream.io didn't accept connections when tested on Dec 2; it needs a key plus a small server. The "Ship late?" button covers late arrivals for now
 
+## ⬜ Top picks (next up)
+The final demo is a **video**, so the first item is built for recording.
+- ⬜ **Demo mode for the video:** a "play the day" button that fast-forwards a whole day in about a minute (ship docks, rain swap, ferry alert, hard all-aboard alert), with a fixed date and time so every take looks the same, optional on-screen captions, and sound that shows on the meter for screen recordings
+- ⬜ **Shared live plan:** see Phase 4. Everyone answers on their own phone, votes on swaps and gets the same alerts
+- ⬜ **Live TTC elevator outages:** reroute step-free plans around stations with an elevator out, replacing the simulated "Osgoode elevator out" (first check the app can read TTC's elevator status)
+
+## ⬜ Quick wins (no keys needed)
+- ⬜ Washrooms layer: accessible public washrooms near each stop (City of Toronto open data / OpenStreetMap)
+- ⬜ Bike Share Toronto as a way to get around: live bike and dock counts (free public feed)
+- ⬜ Free city events: City of Toronto festivals and events feed, so real events show without a Ticketmaster key
+- ⬜ Transit in the budget: TTC fares ($3.35 a ride) added to the per-person cost
+- ⬜ Free-admission windows (e.g. AGO free Wednesday evenings)
+
 ## ⬜ Phase 3: Flight mode ("layover")
 - ⬜ Pearson (UP Express, ~25 min) and Billy Bishop (downtown)
 - ⬜ Deadline = departure − check-in/security buffer − travel time
@@ -70,20 +83,20 @@ Try it with the **Cruise port day** button under the sentence box.
 ## ⬜ Phase 5: Quality of life (pick any)
 - ⬜ Real AI understanding of the sentence (Claude) 🔑
 - ⬜ Dietary needs: vegetarian, halal, allergies (OpenStreetMap diet tags)
-- ⬜ Washrooms layer (city open data / OpenStreetMap)
-- ⬜ Bike Share Toronto as a way to get around (free live data)
+- ⬜ Regroup point: if someone wanders off, suggest a meeting spot everyone can reach in about 10 minutes
+- ⬜ Weather prep line: e.g. "−3°C with wind after 4 pm: bring gloves for the Island"
 - ⬜ Install on phone + offline day map
 - ⬜ Add to calendar / send to group chat
 - ⬜ More places, pulled live from OpenStreetMap
 - ⬜ 19+ and kid-friendly modes
-- ⬜ Free-admission windows (e.g. AGO free Wednesday evenings)
 - ⬜ Multi-day trips with a hotel as the return point
-- ⬜ Post-day recap: where you went, what you spent
+- ⬜ Day recap: a shareable summary of where you went, what you spent and photos
 - ⬜ Other languages for visitors
 
 ---
 
 ## Change log
+- **2026-12-09:** Roadmap: added Top picks (demo mode for the final video, shared plan, live TTC elevator outages), Quick wins, regroup point, weather prep and day recap.
 - **2026-12-09:** Phase 2 shipped: cruise port days, PortsToronto schedule, ship-aware alerts, Toronto Island ferry (winter timetable, live and typical crowds), harbour boat tours, boost for places named in the sentence.
 - **2026-12-02:** Phase 1 shipped: deadline alerts with sound, voice, vibration and notifications, a hard alert, Green P / closing / rain / sunset / last-subway alerts, and an alerts panel.
 - **2026-12-02:** Put online with GitHub Pages. Added "Avoid" understanding and per-person budget wording. Roadmap created.
