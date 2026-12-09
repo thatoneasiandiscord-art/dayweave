@@ -2,7 +2,7 @@
 
 **Try it:** https://thatoneasiandiscord-art.github.io/dayweave/ · **What's next:** [ROADMAP.md](ROADMAP.md)
 
-**Recording the demo video:** open https://thatoneasiandiscord-art.github.io/dayweave/?demo (or Settings → "Set up the demo day"). It plays a whole cruise port day in about 90 seconds with captions, the same way every take. Space pauses, → skips ahead, Esc stops.
+**Recording the demo video:** open https://thatoneasiandiscord-art.github.io/dayweave/?demo (or Settings → "Set up the demo day"). It plays a whole cruise port day in about 100 seconds (50 in fast mode) with captions, the same way every take. Space pauses, → skips ahead, Esc stops.
 
 Describe your day in one sentence and Dayweave plans it for the whole group, using live public data:
 

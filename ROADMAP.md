@@ -59,7 +59,7 @@ Try it with the **Cruise port day** button under the sentence box.
 
 ## ⬜ Top picks (next up)
 The final demo is a **video**, so the first item is built for recording.
-- ✅ **Demo mode for the video** (shipped 2026-12-09): open the app with `?demo` on the end of the link, or Settings → "Set up the demo day". It plays one real ship call (Victory I, Sat Jul 25 2026, from the PortsToronto schedule) in about 90 seconds, or 45 in fast mode:
+- ✅ **Demo mode for the video** (shipped 2026-12-09): open the app with `?demo` on the end of the link, or Settings → "Set up the demo day". It plays one real ship call (Victory I, Sat Jul 25 2026, from the PortsToronto schedule) in about 100 seconds, or 50 in fast mode:
   - the sentence types itself, then Blend, See it, a simulated rain swap in Adapt, the stops, the ferry crowd alert, the leave alerts at 60/30/15 minutes, the hard all-aboard alert and the route back to the ship, then Trust
   - a fixed date, a demo clock and steady weather, so every take looks the same; quiet stretches fast-forward
   - large on-screen captions (can be turned off), with sound and voice on or off
@@ -90,19 +90,20 @@ The final demo is a **video**, so the first item is built for recording.
 ## ⬜ Phase 5: Quality of life (pick any)
 - ⬜ Real AI understanding of the sentence (Claude) 🔑
 - ⬜ Dietary needs: vegetarian, halal, allergies (OpenStreetMap diet tags)
-- ⬜ Regroup point: if someone wanders off, suggest a meeting spot everyone can reach in about 10 minutes
-- ⬜ Weather prep line: e.g. "−3°C with wind after 4 pm: bring gloves for the Island"
+- ✅ Regroup point (2026-12-09): under the time scrub, a big, easy-to-find, step-free meeting spot within about 10 minutes of where the group is at that time (indoors when it's raining or below freezing), with a 📍 pin on the map and "Copy for the group chat" (text plus a map link)
+- ✅ Weather prep line (2026-12-09): "Bring:" at the top of the itinerary, from the hourly forecast over the outdoor stops and the trips between them: gloves and a hat, a warm or windproof layer, an umbrella, sunscreen (UV 6+), water (28°C+), and a lap blanket for a wheelchair user when it's near freezing. Each item says where and when
 - ⬜ Install on phone + offline day map
 - ⬜ Add to calendar / send to group chat
 - ⬜ More places, pulled live from OpenStreetMap
 - ⬜ 19+ and kid-friendly modes
 - ⬜ Multi-day trips with a hotel as the return point
-- ⬜ Day recap: a shareable summary of where you went, what you spent and photos
+- ✅ Day recap (2026-12-09): "📸 Day recap" in See it: stops, distance, TTC fares, cost each and for the group against the budget, and the weather. Copy the text, or Share it with up to 6 photos on phones that support sharing files (photos stay on the device unless shared)
 - ⬜ Other languages for visitors
 
 ---
 
 ## Change log
+- **2026-12-09:** Weather prep line, regroup point and day recap shipped, and added to the video demo (now about 100 seconds). Also fixed: place names like "Nathan Phillips Square" or "Distillery District" were being counted as people in the group.
 - **2026-12-09:** Live TTC elevator outages: copied every 15 min to the live-data branch; step-free plans flag stops near a station with an elevator out (stop line, map pin, Adapt, Trust).
 - **2026-12-09:** Time ranges fixed: "10am until 8pm" now sets the start, and "11am to 7pm", "6-11pm", "between 11 and 5" set both ends (before, ranges were missed or only half read).
 - **2026-12-09:** Quick wins shipped: washrooms (live status), Bike Share (live), free City of Toronto events (daily GitHub Action copy), TTC fares in the budget, AGO/ROM free nights, Fort York free.

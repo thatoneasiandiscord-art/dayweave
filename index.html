@@ -268,6 +268,19 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--lime);hei
 .stop .d.amen{font-size:12.5px;color:#7d8a95;margin-top:2px}
 .amk{width:22px;height:22px;border-radius:50%;background:rgba(15,25,35,.92);border:1px solid #3a4a58;display:grid;place-items:center;font-size:12px;line-height:1}
 .amk.warn{border-color:#f07b52;background:#3a1d14}
+.amk.meet{border-color:var(--lime);background:#24331a}
+.prep{font-size:13.5px;line-height:1.45;color:#3d4650;background:#f3efe4;border-radius:12px;padding:9px 12px;margin:0 2px 10px}
+.regroup{margin-top:10px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:13.5px;line-height:1.4;color:#dfe7ec;border-top:1px solid rgba(255,255,255,.12);padding-top:10px}
+.regroup button{flex:none;border:1px solid #3a4a58;background:transparent;color:#c8f25a;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600}
+.recap-btn{width:100%;margin-top:8px;padding:11px 16px;font-size:15px}
+.recap .rc-stats{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:#55606a;margin-bottom:12px}
+.recap .rc-stats b{color:var(--dark);font-size:17px}
+.rc-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rc-list li{display:grid;grid-template-columns:72px 1fr auto;gap:8px;font-size:14.5px;align-items:baseline}
+.rc-list li span{color:#7a838c;font-size:13px}.rc-list li em{font-style:normal;color:#55606a;font-size:13px}
+.rc-list li.end{grid-template-columns:72px 1fr}
+.rc-ph{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.rc-ph img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+.rc-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.rc-acts>*{flex:1 1 auto;width:auto;padding:11px 14px;font-size:14.5px;text-align:center;cursor:pointer}
 #itin-cost .fare{display:block;font-size:11px;font-weight:400;opacity:.7;text-align:right}
 .dcap{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:90;width:max-content;max-width:min(880px,92vw);padding:14px 24px;border-radius:16px;background:rgba(8,14,20,.92);border:1px solid rgba(200,242,90,.35);color:#fff;font-size:20px;line-height:1.4;font-weight:500;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.45)}
 body.demo .story{display:none}
@@ -426,10 +439,12 @@ body.demo .story{display:none}
       <button type="button" role="tab" id="tab-day" class="on" aria-selected="true">Itinerary</button>
       <button type="button" role="tab" id="tab-places" aria-selected="false">Places to go</button>
     </div>
+    <div class="prep" id="prep" hidden></div>
     <div class="stops" id="stops"></div>
     <div class="stops" id="places" hidden></div>
     <div class="status" id="plan-status"></div>
     <button class="btn-dark" id="send" type="button">Send to the group</button>
+    <button class="btn-ghost recap-btn" id="recap-btn" type="button">📸 Day recap</button>
   </div>
   <div class="glass scrub">
     <div class="scrub-h"><b>Time scrub · drag to see the city change</b><span class="tmwrap"><button type="button" class="nowbtn" id="scrub-now" hidden>Back to now</button><span class="livetag" id="scrub-live" hidden>● Live</span><span class="tm" id="scrub-t">—</span></span></div>
@@ -440,6 +455,7 @@ body.demo .story{display:none}
       <div class="ticks" id="ticks"></div>
     </div>
     <div class="narr" id="narr" aria-live="polite"></div>
+    <div class="regroup" id="regroup" hidden></div>
   </div>
 </section>
 
@@ -770,7 +786,7 @@ function parse(text){
   const dm=text.match(/\b([A-Z][a-z]+)'s (?:car|van|truck|ride)/);if(dm)r.driver=dm[1];
   const pm=text.match(/parked (?:at|on|near|by) ([^.,;]+)/i)||text.match(/(green p[^.,;]*)/i);if(pm)r.park=pm[1].trim();
   const stop=new Set('I We My Our The Live First Toronto Green Back One Two Three Four Saturday Sunday Monday Tuesday Wednesday Thursday Friday Tonight Tomorrow Today Queen King Bathurst Street St Ave Kensington Market Union CN Tower Lake Ontario Canada Leafs Raptors Jays Hall Park Just Me And Also Then Want Need Love Like Something Maybe Please Into Not Any Every Some Station Square Centre Center Gallery Museum Arena Hotel Tavern Island Islands Lawrence Spadina Yonge Dundas College Bloor Front Harbourfront Distillery Chinatown Viking Polaris Octantis Victory Pearl Mist Bellot Hanseatic Inspiration Ward Wards Centre Ferry Cruise Ship'.split(' '));
-  for(const x of blank(text,spans).matchAll(/\b([A-Z][a-z]{2,})(?:'s)?\b/g)){const nm=x[1];if(!stop.has(nm)&&!(r.park&&r.park.includes(nm))&&!r.names.includes(nm)&&x.index>0&&!/[.!?]\s*$/.test(text.slice(0,x.index)))r.names.push(nm)}
+  for(const x of blank(text,spans).matchAll(/\b([A-Z][a-z]{2,})(?:'s)?\b/g)){const nm=x[1],bf=text.slice(0,x.index),af=text.slice(x.index+x[0].length);if(/(?:\b[A-Z][A-Za-z]*\.?|\bthe|\bof)[ \t]+$/.test(bf)||/^[ \t]+(?:[A-Z][a-z]|of\b)/.test(af))continue;if(!stop.has(nm)&&!(r.park&&r.park.includes(nm))&&!r.names.includes(nm)&&x.index>0&&!/[.!?]\s*$/.test(text.slice(0,x.index)))r.names.push(nm)}
   if(r.driver&&!r.names.includes(r.driver))r.names.unshift(r.driver);
   if(r.names.length>=r.people)r.people=clamp(r.names.length+1,1,8);
   // places named in a positive way ("we'd love the Island") get a boost; not where the car is or where to meet
@@ -862,11 +878,11 @@ const wcOf=v=>v.wc||(D.osm[v.osm]&&D.osm[v.osm].wc)||null;
 
 /* ================= weather ================= */
 function wx(date,min){
-  let p=null,tC=null,code=null;
-  if(D.wx){const h=Math.floor(min/60);const d2=h>=24?addDays(date,1):date;const k=d2+'T'+pad(h%24)+':00';const i=D.wx.idx[k];if(i!=null){p=D.wx.p[i];tC=D.wx.t[i];code=D.wx.c[i]}}
-  if(DEMO.on){tC=Math.round(19+7*Math.sin(Math.PI*(min-420)/840));p=5;code=1}
+  let p=null,tC=null,code=null,f=null,wd=null,u=null;
+  if(D.wx){const h=Math.floor(min/60);const d2=h>=24?addDays(date,1):date;const k=d2+'T'+pad(h%24)+':00';const i=D.wx.idx[k];if(i!=null){p=D.wx.p[i];tC=D.wx.t[i];code=D.wx.c[i];f=D.wx.f?D.wx.f[i]:null;wd=D.wx.w?D.wx.w[i]:null;u=D.wx.u?D.wx.u[i]:null}}
+  if(DEMO.on){tC=Math.round(19+7*Math.sin(Math.PI*(min-420)/840));p=5;code=1;f=tC;wd=12;u=Math.max(0,Math.round(8*Math.sin(Math.PI*(min-390)/780)))}
   const ra=S.sim.rainAt||940;if(S.sim.rain&&date===planDate()&&min>=ra&&min<=ra+120){p=Math.max(p||0,80);code=61}
-  return{p,t:tC,code};
+  return{p,t:tC,code,f,w:wd,u};
 }
 function firstRain(date,from,to){for(let mm=Math.ceil(from/20)*20;mm<=to;mm+=20){const w=wx(date,mm);if(w.p!=null&&w.p>=50)return S.sim.rain&&mm>=(S.sim.rainAt||940)&&mm<=(S.sim.rainAt||940)+20?(S.sim.rainAt||940):mm}return null}
 const sunset=date=>D.sun[date]??(17*60);
@@ -1028,8 +1044,8 @@ function retime(){
 
 /* ================= live data fetchers ================= */
 async function loadWeather(){
-  const u='https://api.open-meteo.com/v1/forecast?latitude=43.6532&longitude=-79.3832&hourly=precipitation_probability,temperature_2m,weather_code&daily=sunset,sunrise&timezone=America%2FToronto&forecast_days=8';
-  try{const j=await getJSON(u);const idx={};j.hourly.time.forEach((k,i)=>idx[k]=i);D.wx={idx,p:j.hourly.precipitation_probability,t:j.hourly.temperature_2m,c:j.hourly.weather_code};
+  const u='https://api.open-meteo.com/v1/forecast?latitude=43.6532&longitude=-79.3832&hourly=precipitation_probability,temperature_2m,weather_code,apparent_temperature,wind_speed_10m,uv_index&daily=sunset,sunrise&timezone=America%2FToronto&forecast_days=8';
+  try{const j=await getJSON(u);const idx={};j.hourly.time.forEach((k,i)=>idx[k]=i);D.wx={idx,p:j.hourly.precipitation_probability,t:j.hourly.temperature_2m,c:j.hourly.weather_code,f:j.hourly.apparent_temperature,w:j.hourly.wind_speed_10m,u:j.hourly.uv_index};
     j.daily.time.forEach((d,i)=>{const s=j.daily.sunset[i].slice(11);D.sun[d]=+s.slice(0,2)*60+ +s.slice(3,5)});
     const n=torNow(),w=wx(n.date,n.min);src('wx','Open-Meteo forecast (blends Environment Canada GEM + others)',u,true,`Now ${Math.round(w.t)}°C, ${w.p}% chance of rain · sunset ${h12(sunset(n.date))}`)}
   catch(e){src('wx','Open-Meteo forecast','https://open-meteo.com/',false,e.message)}
@@ -1151,6 +1167,95 @@ function elevLine(s){if(!P.stepFree)return '';const x=elevNear(s.v.ll)[0];if(!x)
 // outages that touch this plan: near any stop, the ship terminal or the car
 function elevForPlan(){if(!PLAN||!P.stepFree)return[];const pts=PLAN.stops.map(s=>s.v.ll);if(PLAN.home&&PLAN.home.ll)pts.push(PLAN.home.ll);
   const seen=new Set(),out=[];for(const p of pts)for(const x of elevNear(p))if(!seen.has(x.station+x.code)){seen.add(x.station+x.code);out.push(x)}return out}
+
+/* ----- weather prep, regroup point, day recap ----- */
+// what to bring, from the hourly forecast over the outdoor parts of the day (outdoor stops and the trips between stops)
+function prepItems(){
+  if(!PLAN||!PLAN.stops.length)return null;const date=PLAN.date,pts=[];
+  PLAN.stops.forEach((s,i)=>{if(!s.v.in)for(let m=s.a;m<=s.b;m+=30)pts.push({m,s});if(i>0&&s.leg)pts.push({m:s.a-s.leg.min/2,s,leg:1})});
+  const W=pts.map(p=>({...p,w:wx(date,p.m)})).filter(p=>p.w.t!=null);if(!W.length)return null;
+  const at=p=>`${p.leg?'on the way to':'at'} ${p.s.v.n} around ${h12(Math.round(p.m/15)*15)}`;
+  const top=(f,cmp)=>W.reduce((a,b)=>cmp(f(b),f(a))?b:a);
+  const out=[],feel=p=>p.w.f??p.w.t,wcU=S.members&&S.members.find(m=>m.wc);
+  const c=top(feel,(x,y)=>x<y),fl=Math.round(feel(c)),wd=top(p=>p.w.w??0,(x,y)=>x>y);
+  if(fl<=-10)out.push({k:'🧤',t:`full winter gear, hats, scarves and warm gloves (feels like ${fl}°C ${at(c)})`});
+  else if(fl<=3)out.push({k:'🧤',t:`gloves and a hat (feels like ${fl}°C ${at(c)})`});
+  else if(fl<=10)out.push({k:'🧥',t:`a warm layer (${fl}°C ${at(c)})`});
+  if(wcU&&fl<=5)out.push({k:'🧣',t:`a lap blanket for ${wcU.name}`});
+  if((wd.w.w??0)>=30&&!out.length)out.push({k:'🧥',t:`a windproof layer (wind ${Math.round(wd.w.w)} km/h ${at(wd)})`});
+  const r=W.find(p=>p.w.p!=null&&p.w.p>=40);if(r)out.push({k:'☂️',t:`an umbrella or rain jacket (${r.w.p}% chance of rain ${at(r)})`});
+  const uv=top(p=>p.leg?0:(p.w.u??0),(x,y)=>x>y);if(!uv.leg&&(uv.w.u??0)>=6)out.push({k:'🧴',t:`sunscreen and hats (UV ${Math.round(uv.w.u)} ${at(uv)})`});
+  const hot=top(p=>p.w.t,(x,y)=>x>y);if(hot.w.t>=28)out.push({k:'💧',t:`water bottles (${Math.round(hot.w.t)}°C ${at(hot)})`});
+  const ts=W.map(p=>p.w.t);return{items:out.slice(0,3),lo:Math.round(Math.min(...ts)),hi:Math.round(Math.max(...ts)),wet:!!r};
+}
+function prepHTML(){const p=prepItems();if(!p)return '';
+  return p.items.length?`<b>${p.items[0].k} Bring:</b> ${p.items.map(x=>esc(x.t)).join(' · ')}`:`<b>☀️ Bring:</b> nothing special, ${p.lo} to ${p.hi}°C and dry for the outdoor parts`}
+
+// big, easy-to-find, step-free meeting spots downtown; the group's current stop is used when none is close
+const MEET=[
+ {n:'the TORONTO sign, Nathan Phillips Square',ll:[43.6525,-79.3835]},{n:'City Hall rotunda (inside, by the main doors)',ll:[43.6534,-79.3841],in:1},
+ {n:'the Great Hall at Union Station',ll:[43.6453,-79.3806],in:1},{n:'Sankofa Square (Yonge and Dundas)',ll:[43.6561,-79.3802]},
+ {n:'the Front St doors of St. Lawrence Market',ll:[43.6487,-79.3716],in:1},{n:'the dog fountain in Berczy Park',ll:[43.6481,-79.3751]},
+ {n:'the Trinity St gate of the Distillery District',ll:[43.6503,-79.3596]},{n:'the AGO front doors on Dundas St',ll:[43.6536,-79.3925],in:1},
+ {n:'the ROM Crystal entrance on Bloor St',ll:[43.6677,-79.3948],in:1},{n:'the CN Tower entrance',ll:[43.6426,-79.3871],in:1},
+ {n:'the Jack Layton Ferry Terminal gates',ll:[43.6406,-79.3755]},{n:'Harbourfront Centre, by the Queens Quay doors',ll:[43.6387,-79.3817],in:1},
+ {n:'the pink umbrellas at Sugar Beach',ll:[43.6430,-79.3665]},{n:'Bellevue Square Park, Kensington Market',ll:[43.6553,-79.4037]},
+ {n:'Dundas and Spadina, Chinatown',ll:[43.6530,-79.3980]},{n:'the Queen St gates of Trinity Bellwoods Park',ll:[43.6467,-79.4140]},
+ {n:'the front lawn at Queen\'s Park',ll:[43.6623,-79.3920]},{n:'the Palm House at Allan Gardens',ll:[43.6618,-79.3746],in:1},
+ {n:'the big rock in Village of Yorkville Park',ll:[43.6706,-79.3906]},{n:'Roundhouse Park, by the turntable',ll:[43.6415,-79.3858]},
+ {n:'the Fort York visitor centre',ll:[43.6374,-79.4060],in:1},{n:'Centre Island ferry dock',ll:[43.6230,-79.3740]},
+ {n:'Yonge and Queen doors of CF Toronto Eaton Centre',ll:[43.6524,-79.3792],in:1}];
+function regroupAt(T){
+  if(!PLAN||!PLAN.stops.length)return null;
+  const s=PLAN.stops.find(x=>T>=x.a&&T<=x.b)||PLAN.stops.find(x=>x.a>T)||PLAN.stops[PLAN.stops.length-1];
+  const w=wx(PLAN.date,T),wantIn=(w.p!=null&&w.p>=50)||(w.t!=null&&w.t<=0);
+  const mins=ll=>Math.round(km(s.v.ll,ll)*1.3/SPEED()*60);
+  const c=MEET.map(m=>({...m,min:mins(m.ll)})).filter(m=>m.min<=10).sort((a,b)=>(a.min+(wantIn&&!a.in?8:0))-(b.min+(wantIn&&!b.in?8:0)));
+  const m=c[0]||{n:`the main entrance of ${s.v.n}`,ll:s.v.ll,min:0,in:s.v.in};
+  return{m,s,T,wantIn}}
+function regroupText(g){const{m,s,T,wantIn}=g,mode=P.stepFree?'roll':'walk';
+  return `If anyone gets separated around ${h12(Math.round(T/5)*5)}, meet at ${m.n}${m.min>2?`, a ${m.min}-min ${mode} from ${s.v.n}`:""}.${wantIn&&m.in?' It\'s indoors, out of the weather.':''}`}
+let regroupMk=null;
+function renderRegroup(T){const el=$('#regroup');if(!el)return;const g=PLAN&&regroupAt(T);el.hidden=!g;
+  if(regroupMk){regroupMk.remove();regroupMk=null}if(!g)return;
+  el.innerHTML=`<span>📍 ${esc(regroupText(g))}</span><button type="button" id="regroup-copy">Copy for the group chat</button>`;
+  $('#regroup-copy').onclick=()=>{const t=regroupText(g)+` https://www.openstreetmap.org/?mlat=${g.m.ll[0]}&mlon=${g.m.ll[1]}#map=18/${g.m.ll[0]}/${g.m.ll[1]}`;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('#regroup-copy').textContent='Copied'},()=>{$('#regroup-copy').textContent='Copy failed'})};
+  if(cur==='see')regroupMk=L.marker(g.m.ll,{icon:icon('amk meet','📍',26),zIndexOffset:500}).bindTooltip('Regroup point: '+g.m.n,{direction:'top',offset:[0,-12]}).addTo(map)}
+
+// a short summary to share once the day is done (or to preview it)
+let recapPhotos=[];
+function recapData(){
+  if(!PLAN||!PLAN.stops.length)return null;const n=S.members.length,p=prepItems();
+  const kmT=D.routeLegs?D.routeLegs.reduce((a,l)=>a+l.km,0):PLAN.stops.reduce((a,s)=>a+(s.leg?s.leg.km:0),0)+(PLAN.home&&PLAN.home.leg?PLAN.home.leg.km:0);
+  const [y,mo,d]=PLAN.date.split('-').map(Number),day=new Date(y,mo-1,d).toLocaleDateString('en-CA',{month:'long',day:'numeric'});
+  const rides=PLAN.fare?PLAN.fare.n:0;
+  return{title:`Our ${DAYS[dow(PLAN.date)]} in Toronto`,day,n,km:kmT,rides,
+    stops:PLAN.stops.map(s=>({t:h12(s.a),n:s.v.n,c:stopC(s)})),
+    end:PLAN.home&&(PLAN.home.kind==='ship'||PLAN.home.kind==='car')?(PLAN.home.kind==='ship'?`Back on board${P.ship&&P.ship.name?' the '+P.ship.name:''} at ${h12(PLAN.home.a)}`:`Back at the car at ${h12(PLAN.home.a)}`):null,
+    each:PLAN.cost,venue:PLAN.venueCost,fare:PLAN.fare?PLAN.fare.cost:0,budget:P.budget,
+    wx:p?`${p.lo===p.hi?p.lo:p.lo+' to '+p.hi}°C${p.wet?', some rain':', dry'}`:null}}
+function recapText(r){return [`${r.title} (${r.day})`,`${r.n} of us · ${r.stops.length} stops · ${r.km.toFixed(1)} km ${P.stepFree?'step-free':'on foot'}${r.rides?` · ${r.rides} TTC fare${r.rides>1?'s':''}`:''}`,
+  ...r.stops.map(s=>`${s.t}  ${s.n}`),...(r.end?[r.end]:[]),
+  `About ${money(r.each)} each (${money(r.venue)} on places, ${money(r.fare)} on TTC)${r.budget?`, budget was ${money(r.budget)}`:''}`,
+  ...(r.wx?['Weather: '+r.wx]:[]),'Planned with Dayweave: https://thatoneasiandiscord-art.github.io/dayweave/'].join('\n')}
+function openRecap(){const r=recapData();if(!r)return;recapPhotos=[];
+  $('#modal').innerHTML=`<div class="tot" role="dialog" aria-modal="true" aria-labelledby="rc-h"><div class="card recap">
+   <div class="eyebrow">Day recap · ${esc(DAYS[dow(PLAN.date)])}, ${esc(r.day)}</div><h2 id="rc-h" style="margin:8px 0 6px;font-size:24px">${esc(r.title)}</h2>
+   <div class="rc-stats"><span><b>${r.n}</b> of us</span><span><b>${r.stops.length}</b> stops</span><span><b>${r.km.toFixed(1)}</b> km ${P.stepFree?'step-free':'on foot'}</span><span><b>${money(r.each)}</b> each</span></div>
+   <ol class="rc-list">${r.stops.map(s=>`<li><span>${esc(s.t)}</span>${esc(s.n)}<em>${s.c?money(s.c):'free'}</em></li>`).join('')}${r.end?`<li class="end"><span>⚓</span>${esc(r.end)}</li>`:''}</ol>
+   <p class="note" style="margin:10px 0 0">${money(r.venue)} on places + ${money(r.fare)} on TTC${r.rides?` (${r.rides} fare${r.rides>1?'s':''})`:''} = <b>${money(r.each)} each</b>, ${money(r.each*r.n)} for the group${r.budget?` · budget ${money(r.budget)} each`:''}${r.wx?` · ${esc(r.wx)}`:''}</p>
+   <div class="rc-ph" id="rc-ph"></div>
+   <div class="rc-acts"><label class="btn-ghost rc-add">📷 Add photos<input type="file" id="rc-file" accept="image/*" multiple hidden></label><button class="btn-ghost" id="rc-copy" type="button">Copy text</button><button class="btn-dark" id="rc-share" type="button">Share</button><button class="btn-ghost" id="rc-x" type="button">Close</button></div>
+   <p class="note" id="rc-msg" style="margin:8px 0 0;min-height:1.2em">Photos stay on this device; they're only sent if you share.</p></div></div>`;
+  const msg=t=>$('#rc-msg').textContent=t;
+  $('#rc-x').onclick=()=>{$('#modal').innerHTML=''};
+  $('#rc-file').onchange=e=>{recapPhotos=[...recapPhotos,...e.target.files].slice(0,6);$('#rc-ph').innerHTML=recapPhotos.map(f=>`<img alt="" src="${URL.createObjectURL(f)}">`).join('')};
+  $('#rc-copy').onclick=()=>(navigator.clipboard?navigator.clipboard.writeText(recapText(r)):Promise.reject()).then(()=>msg('Copied. Paste it into your group chat.'),()=>msg('Copy failed; select the text instead.'));
+  $('#rc-share').onclick=async()=>{const data={title:r.title,text:recapText(r)};if(recapPhotos.length&&navigator.canShare&&navigator.canShare({files:recapPhotos}))data.files=recapPhotos;
+    if(navigator.share){try{await navigator.share(data);msg('Shared.')}catch(e){if(e.name!=='AbortError')msg('Sharing failed: '+e.message)}}
+    else $('#rc-copy').click()};
+}
 /* ================= map ================= */
 const map=L.map('map',{zoomControl:false,attributionControl:true,preferCanvas:false}).setView([43.6505,-79.392],14);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Esri, HERE, Garmin, © OpenStreetMap contributors · Data: Open-Meteo, TTC, OSM, Valhalla, TPS'}).addTo(map);
@@ -1209,6 +1314,7 @@ function go(){
   document.querySelectorAll('.step').forEach(s=>s.classList.toggle('on',s.id==='s-'+cur));
   document.querySelectorAll('.stepper a').forEach(a=>a.classList.toggle('on',a.dataset.s===cur));
   $('#story').textContent=STORY[cur];document.body.dataset.step=cur;
+  if(cur!=="see"&&regroupMk){regroupMk.remove();regroupMk=null}
   document.title={ask:'Ask',blend:'Blend',see:'See it',adapt:'Adapt',trust:'Trust'}[cur]+' — Dayweave Toronto';
   if(cur!=='ask'&&!PLAN){ensurePlan()}
   if(cur==='ask')renderAsk();if(cur==='blend')renderBlend();if(cur==='see'){drawPlan.fitted=false;renderSee()}if(cur==='adapt')renderAdapt();if(cur==='trust'){renderTrust();loadMCI().then(renderTrust)}
@@ -1345,6 +1451,7 @@ function renderSee(){
   if(PLAN.home&&PLAN.home.kind==='ship'){const h=PLAN.home,buf=Math.round(PLAN.end-h.a);H.push(`<div class="stop home"><span class="t">${hm(h.a)}</span><span><div class="n">Back on board${sh&&sh.name?' the '+esc(sh.name):''}</div><div class="d">${esc(TERMINAL.label)} · ${Math.round(h.leg.min)}-min ${esc(modeWord(h.leg))}${fareTag(h.leg)}${sh&&sh.aboard!=null?` · ${buf>=0?buf+' min to spare before':'misses'} all aboard ${h12(sh.aboard)}`:''}${sh&&sh.sail!=null?` · sails ${h12(sh.sail)}`:''}</div></span><span></span></div>`)}
   else if(PLAN.home&&PLAN.home.kind==='car'){const buf=PLAN.end-PLAN.home.a;H.push(`<div class="stop home"><span class="t">${hm(PLAN.home.a)}</span><span><div class="n">Back at ${esc(PLAN.home.driver?PLAN.home.driver+"'s":'the')} car</div><div class="d">${esc(PLAN.home.label)} · ${buf>=0?Math.round(buf)+' min buffer before '+h12(PLAN.end).replace(' pm','').replace(' am',''):'over the hard stop'}</div></span><span></span></div>`)}
   $('#stops').innerHTML=H.join('');
+  {const pr=prepHTML();$("#prep").innerHTML=pr;$("#prep").hidden=!pr}
   const totalKm=D.routeLegs?D.routeLegs.reduce((a,l)=>a+l.km,0):null;
   $('#lg-route').textContent=(P.stepFree?'Step-free route':'Walking route')+(totalKm?` · ${totalKm.toFixed(1)} km`:'');
   $('#plan-status').textContent=D.routeErr?'Routing service busy: showing straight-line estimates.':D.routeLegs?`Routed ${P.stepFree?'with the wheelchair profile':'on foot'} · live weather, TTC and hours checked ${PLAN.built.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`:'';
@@ -1431,6 +1538,7 @@ $('#places').onclick=e=>{
 };
 $('#stops').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.stop[data-i]')){const st=e.target.closest('.stop[data-i]');if(st)selectStop(+st.dataset.i)}};
 $('#lg-rep').onclick=startReport;
+$('#recap-btn').onclick=openRecap;
 $('#send').onclick=async()=>{
   const n=S.members.length;S.approvals=Math.min(n,(S.approvals||0)+1);save();
   const share={prompt:S.prompt,dateKey:S.dateKey,members:S.members,exclude:S.exclude,reports:S.reports};
@@ -1464,7 +1572,7 @@ function narrative(T){
   else if(T>=1260){out.push('Late evening: streetcars thin out, so Dayweave keeps the last leg walkable.')}
   return out.slice(0,3).join(' ');
 }
-function onScrub(){const T=+$('#scrub').value;$('#scrub-t').textContent=h12(T);$('#narr').textContent=narrative(T);updateScrubMarker();alertScrub(T);if(placesOn){clearTimeout(onScrub._p);onScrub._p=setTimeout(renderPlaces,120)}}
+function onScrub(){const T=+$('#scrub').value;renderRegroup(T);$('#scrub-t').textContent=h12(T);$('#narr').textContent=narrative(T);updateScrubMarker();alertScrub(T);if(placesOn){clearTimeout(onScrub._p);onScrub._p=setTimeout(renderPlaces,120)}}
 $('#scrub').addEventListener('input',onScrub);
 
 /* ================= ADAPT ================= */
@@ -1597,7 +1705,7 @@ $('#gear').onclick=()=>{
   <div class="field"><label for="tmk">Ticketmaster API key (stored on this device)</label><input id="tmk" value="${esc(S.tmKey||'')}" placeholder="Consumer key" autocomplete="off"></div>
   <div class="acts" style="margin-top:14px"><button class="btn-dark" id="sok" type="button">Save</button><button class="btn-ghost" id="srs" type="button">Reset everything</button></div>
   <h2 style="margin:22px 0 8px;font-size:20px">Demo for the video</h2>
-  <p class="note" style="margin:0 0 10px">Plays a whole cruise port day in about 90 seconds, the same way every time. Also opens from a link ending in <b>?demo</b>.</p>
+  <p class="note" style="margin:0 0 10px">Plays a whole cruise port day in about 100 seconds, the same way every time. Also opens from a link ending in <b>?demo</b>.</p>
   <button class="btn-ghost" id="sdemo" type="button">▶ Set up the demo day</button></div></div>`;
   const close=()=>$('#modal').innerHTML='';$('.tot').onclick=e=>{if(e.target.classList.contains('tot'))close()};
   $('#sdemo').onclick=demoCard;
@@ -1882,6 +1990,7 @@ async function demoRun(){
     // 3 See it
     D.routeLegs=null;D.routeErr=null;buildPlan();routePlan();location.hash='#see';await demoWaitRoute();
     dcap(`One step-free route from the ship and back. All aboard at ${h12(P.ship.aboard)} is the hard stop.`);await dwait(4200);
+    {const pr=prepItems();if(pr&&pr.items.length){dcap(`It also says what to bring: ${pr.items[0].t}.`);await dwait(3800)}}
     // 4 the day plays out; alerts fire as the clock passes them
     // rain is timed to start as the first outdoor stop after the Island begins, so Adapt has something to swap
     const out=PLAN.stops.filter(s=>!s.v.in&&s.v.id!=='isl'&&s.a>=11*60),rs=out[0];let rainDone=!rs;
@@ -1892,6 +2001,9 @@ async function demoRun(){
       DEMO.clock=T;tick();if(cur==='see'){scrubLive=true;setupScrub()}updateBell();
       // a short caption as the group reaches each stop
       for(const s of PLAN.stops)if(T>=s.a&&!seen.has(s.v.id)){seen.add(s.v.id);if(s.a>=T-10){const c=`${h12(s.a)} · ${s.v.n}${s.v.b?': '+s.v.b:''}`;dcap(c);clearTimeout(dcap._t);dcap._t=setTimeout(()=>{if($('#dcap').textContent===c)dcap('')},2600/DEMO.speed)}}
+      // once, at the second stop: the regroup point under the time scrub
+      if(!seen.rg&&seen.size>=2&&cur==='see'){seen.rg=1;await dwait(1800);const g=regroupAt(T);
+        if(g){clearTimeout(dcap._t);dcap(`If anyone wanders off, there’s always a meeting spot a few minutes away. Right now: ${g.m.n}.`);await dwait(4000);dcap('')}}
       // rain moves in over an outdoor stop: Adapt swaps it indoors
       if(!rainDone&&T>=ra-100){rainDone=true;S.sim.rain=true;S.sim.rainAt=ra;markRisks();clearCards();
         const r=buildAlerts().find(a=>a.id.startsWith('rain'));if(r){fired.add(r.id);fireAlert(r)}
@@ -1919,6 +2031,7 @@ async function demoRun(){
     clearCards();
     // 5 Trust
     location.hash='#trust';dcap('Every choice is traceable: live weather, TTC, opening hours, ferry counts and the port’s own schedule.');await dwait(5200);
+    location.hash='#see';await dwait(300);openRecap();dcap('Back on board, a day recap to share: where they went and what it cost.');await dwait(4800);$('#modal').innerHTML='';
     dcap('Dayweave · one sentence, one day that works for everyone.');await dwait(3500);
     demoEnd(true);
   }catch(e){if(e.message!=='stop')console.error(e);demoExit()}
@@ -1933,8 +2046,8 @@ addEventListener('keydown',e=>{if(!DEMO.on)return;
 function demoCard(){
   $('#modal').innerHTML=`<div class="tot" role="dialog" aria-modal="true" aria-label="Demo for the video"><div class="card">
    <div class="eyebrow">Demo for the video</div><h2 style="margin:8px 0 10px;font-size:24px">Play a whole port day</h2>
-   <p class="note" style="margin:0 0 12px">A real ship call, the Victory I on Saturday, July 25, 2026 (PortsToronto schedule), played in about 90 seconds: the sentence, the group, the route, a rain swap, ferry crowds, the leave alerts and the hard all-aboard alert. Weather and the clock are simulated so every take looks the same. Your own plan isn't changed.</p>
-   <div class="altog" style="margin:0 0 12px"><label><input type="checkbox" id="dm-cap" ${DEMO.cap?'checked':''}> Captions</label><label><input type="checkbox" id="dm-snd" ${DEMO.sound?'checked':''}> Sound and voice</label><label><input type="checkbox" id="dm-fast" ${DEMO.speed>1?'checked':''}> Fast (about 45 seconds)</label></div>
+   <p class="note" style="margin:0 0 12px">A real ship call, the Victory I on Saturday, July 25, 2026 (PortsToronto schedule), played in about 100 seconds: the sentence, the group, what to bring, the regroup point, the route, a rain swap, ferry crowds, the leave alerts, the hard all-aboard alert and the day recap. Weather and the clock are simulated so every take looks the same. Your own plan isn't changed.</p>
+   <div class="altog" style="margin:0 0 12px"><label><input type="checkbox" id="dm-cap" ${DEMO.cap?'checked':''}> Captions</label><label><input type="checkbox" id="dm-snd" ${DEMO.sound?'checked':''}> Sound and voice</label><label><input type="checkbox" id="dm-fast" ${DEMO.speed>1?'checked':''}> Fast (about 50 seconds)</label></div>
    <p class="note" style="margin:0 0 14px">Start your screen recording first. While it plays: <b>Space</b> pauses, <b>→</b> skips ahead, <b>Esc</b> stops and goes back to your own plan.</p>
    <div class="acts"><button class="btn-dark" id="dm-go" type="button">▶ Play the demo day</button><button class="btn-ghost" id="dm-x" type="button">Cancel</button></div></div></div>`;
   $('#dm-x').onclick=()=>$('#modal').innerHTML='';
