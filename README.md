@@ -9,6 +9,8 @@ Describe your day in one sentence and Dayweave plans it for the whole group, usi
 - Opening hours and wheelchair access: OpenStreetMap (Nominatim)
 - Walking and wheelchair routes: Valhalla (FOSSGIS)
 - Street-safety context: Toronto Police Service open data
+- Toronto Island ferry ticket counts (live) and Green P rate periods: City of Toronto open data
+- Cruise ship calls: PortsToronto 2026 schedule (bundled)
 - Events (optional, needs your own key in Settings): Ticketmaster Discovery
 
 The whole app is one file, `index.html`. Open it in a browser, or run `serve.ps1` for a local server on port 8765.

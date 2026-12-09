@@ -73,6 +73,9 @@ h1,h2{margin:0;letter-spacing:-.02em;text-wrap:balance}
 .datebar{display:flex;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
 .datebar button{border:1px solid #d3cdc1;background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--dark)}
 .datebar button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.tryrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0 0;font-size:13px;color:#6b747c}
+.tryrow button{border:1px dashed #c9c2b4;background:transparent;border-radius:999px;padding:5px 11px;font-size:13px;color:var(--dark)}
+.tryrow button:hover{background:#efeae0}
 .understood{margin:18px 0 22px}
 .understood .lbl{color:#5d6771;font-size:14px;margin-bottom:10px}
 .layers{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:34px;width:min(400px,calc(100vw - 40px));padding:18px;z-index:10}
@@ -140,6 +143,10 @@ h1,h2{margin:0;letter-spacing:-.02em;text-wrap:balance}
 .stop .sw:hover{background:#e2dccf}
 .stop.home{background:var(--dark);color:#fff}
 .stop.home .d{color:#b7c3cd}
+.stop.ship{background:#1f3a52}
+.stop.ship .sn{margin-top:4px;font-size:12.5px;color:#9fc3e3}
+.stop.home .sw{background:#ffffff1f;color:#e8eef3}
+.stop.home .sw:hover{background:#ffffff33}
 .status{font-size:13px;color:#6b7580;padding:8px 2px}
 .scrub{position:fixed;left:max(20px,env(safe-area-inset-left,0px));right:calc(min(500px,calc(100vw - 40px)) + 60px);bottom:24px;z-index:10;padding:22px 30px}
 .scrub-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
@@ -361,6 +368,7 @@ input[type=range]{display:block;width:100%;margin:0;accent-color:var(--lime);hei
     <h1>What does your day need to be?</h1>
     <label for="prompt" class="eyebrow" style="position:absolute;left:-9999px">Describe your day</label>
     <textarea id="prompt" spellcheck="true">First time in Toronto with 3 friends. ~$60 each, one of us uses a wheelchair. Live music tonight, back to Sam's car by 11:30.</textarea>
+    <div class="tryrow" id="tryrow"><span>Try:</span><button type="button" data-ex="night">Night out, with a car</button><button type="button" data-ex="cruise">Cruise port day</button></div>
     <div class="datebar" id="datebar" role="group" aria-label="Which day"></div>
     <div class="understood">
       <div class="lbl">Dayweave understood</div>
@@ -535,7 +543,10 @@ const V=[
  {id:'ebw',osm:'W629745696',n:'Evergreen Brick Works',ll:[43.68423,-79.36502],t:['nature','food'],c:0,d:90,in:0,s:'ml',oh:'Mo-Fr 09:00-17:00; Sa 08:00-17:00; Su 10:00-17:00',b:'ravine + market'},
  {id:'cml',osm:'N5020901823',n:'Courage My Love',ll:[43.65321,-79.40031],t:['shopping'],c:15,d:30,in:1,s:'la',oh:'Mo-Sa 11:30-18:00; Su 13:00-18:00',b:'vintage'},
  {id:'rsb',n:'Real Sports Bar & Grill',ll:[43.64262,-79.38065],t:['sports','food','nightlife'],c:30,d:120,in:1,s:'de',oh:'Mo-Su 11:30-01:00',wc:'yes',b:'game on 39-ft screen'},
- {id:'dmh',osm:'W105790554',n:'Danforth Music Hall',ll:[43.67629,-79.35704],t:['music'],c:45,d:150,in:1,s:'e',b:'touring acts'}
+ {id:'dmh',osm:'W105790554',n:'Danforth Music Hall',ll:[43.67629,-79.35704],t:['music'],c:45,d:150,in:1,s:'e',b:'touring acts'},
+ // on the water (Phase 2): the island stop sits at the city ferry dock, where the group leaves from and comes back to
+ {id:'isl',n:'Toronto Island ferry',ll:[43.64036,-79.37508],t:['nature'],c:10,d:150,in:0,s:'mla',oh:'Mo-Su 06:30-23:30',wc:'yes',b:'ferry + island walk · $9.57 return',acc:'Jack Layton Ferry Terminal and the ferries are wheelchair accessible, with priority boarding',lm:1},
+ {id:'hbt',n:'Harbour boat tour',ll:[43.63905,-79.38035],t:['nature','history'],c:40,d:75,in:0,s:'la',oh:'Mo-Su 11:00-19:00',season:['05-01','10-15'],b:'1-hr skyline cruise · May to mid-Oct · about $40',acc:'Several operators on Queens Quay; ask about ramps'}
 ];
 const VI=Object.fromEntries(V.map(v=>[v.id,v]));
 const INT={food:'Food & markets',music:'Live music',art:'Art & street art',sports:'Sports',nightlife:'Nightlife',nature:'Nature & parks',shopping:'Shopping & vintage',history:'Local history'};
@@ -544,6 +555,39 @@ const COLORS=[['#15212c','#c8f25a'],['#7cc0f5','#15212c'],['#f07b52','#fff'],['#
 const DEFAULT_INTS=[['music','shopping','food'],['food','sports'],['art','history','nature'],[]];
 const GREENP={label:'Green P · Bathurst St',ll:[43.64712,-79.40466]};
 const TTC_ROUTES=['501','504','505','506','510'];
+/* ================= cruise + harbour data (roadmap Phase 2) ================= */
+const TERMINAL={label:'Cruise Ship Terminal',addr:'8 Unwin Ave, Port Lands',ll:[43.63478,-79.3492]};
+// PortsToronto 2026 cruise schedule (portstoronto.com/cruise-ships/schedule, read 2026-12-02). The page can't be read by
+// browsers on other sites, so it is bundled: arrive | depart | ship. 2027 dates aren't published yet.
+const SHIPS={polaris:{n:'Viking Polaris',line:'Viking',cap:378,re:/polaris/},octantis:{n:'Viking Octantis',line:'Viking',cap:378,re:/octantis/},victory2:{n:'Victory II',line:'Victory Cruise Lines',cap:220,re:/victory\s*(?:ii|2)\b/},victory1:{n:'Victory I',line:'Victory Cruise Lines',cap:220,re:/victory(?:\s*(?:i|1))?\b/},pearl:{n:'Pearl Mist',line:'Pearl Seas Cruises',cap:220,re:/pearl mist/},bellot:{n:'Le Bellot',line:'Ponant',cap:184,re:/bellot/},hanseatic:{n:'Hanseatic Inspiration',line:'Hapag-Lloyd Cruises',cap:230,re:/hanseatic/}};
+const CALLS='04-16 12:00|04-17 20:00|polaris;04-25 12:00|04-26 20:00|octantis;04-26 06:00|04-26 19:00|victory1;05-01 07:00|05-01 19:00|polaris;05-02 06:00|05-02 19:00|victory2;05-10 07:00|05-10 20:00|octantis;05-14 06:00|05-14 19:00|victory1;05-20 06:00|05-20 19:00|victory2;05-21 05:00|05-21 15:00|pearl;05-24 07:00|05-24 20:00|polaris;06-01 06:00|06-01 19:00|victory1;06-07 07:00|06-08 06:00|polaris;06-11 07:00|06-11 20:00|octantis;06-13 01:00|06-13 15:00|pearl;06-19 06:00|06-19 19:00|victory1;07-05 00:30|07-06 14:00|polaris;07-05 06:00|07-05 19:00|victory2;07-07 06:00|07-07 19:00|victory1;07-11 01:00|07-11 15:00|pearl;07-13 07:00|07-14 06:00|octantis;07-23 06:00|07-23 19:00|victory2;07-25 06:00|07-25 19:00|victory1;08-02 01:00|08-02 15:00|pearl;08-10 00:30|08-11 06:00|octantis;08-10 06:00|08-10 19:00|victory2;08-11 07:00|08-11 20:30|bellot;08-12 06:00|08-12 19:00|victory1;08-27 00:30|08-28 04:00|bellot;08-28 06:00|08-28 19:00|victory2;08-30 06:00|08-30 19:00|victory1;09-07 00:30|09-07 20:00|octantis;09-07 01:00|09-07 15:00|pearl;09-10 00:30|09-11 04:30|bellot;09-15 06:00|09-15 19:00|victory2;09-17 06:00|09-17 19:00|victory1;09-24 00:30|09-24 18:00|bellot;09-29 06:00|09-29 18:00|pearl;09-29 08:00|09-30 01:00|hanseatic;10-03 06:00|10-03 19:00|victory2;10-05 06:00|10-05 18:00|victory1;10-09 07:00|10-09 18:00|victory1;10-09 07:00|10-10 12:00|octantis;10-12 08:00|10-14 14:00|polaris;10-15 06:00|10-15 18:00|hanseatic;10-27 06:00|10-27 18:00|victory1'.split(';').map(x=>{const[a,d,s]=x.split('|'),mn=z=>+z.slice(6,8)*60+ +z.slice(9,11);return{s,arrD:'2026-'+a.slice(0,5),arrMin:mn(a),depD:'2026-'+d.slice(0,5),depMin:mn(d)}});
+const callsOn=date=>CALLS.filter(c=>c.arrD<=date&&date<=c.depD);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtD=d=>MON[+d.slice(5,7)-1]+' '+(+d.slice(8,10));
+function shipNote(date,key){
+  const cs=callsOn(date),mine=key?cs.filter(c=>c.s===key):cs;
+  if(mine.length)return mine.map(c=>{const S_=SHIPS[c.s];return `${S_.n} (${S_.line}, ${S_.cap} guests) ${c.arrD===date?'arrives '+h12(c.arrMin):'in port since '+fmtD(c.arrD)}, ${c.depD===date?'departs '+h12(c.depMin):'stays until '+fmtD(c.depD)}`}).join(' · ')+' · PortsToronto schedule';
+  if(key){const all=CALLS.filter(c=>c.s===key);return `${SHIPS[key].n} isn't scheduled in Toronto on ${fmtD(date)}. Its 2026 calls: ${all.map(c=>fmtD(c.arrD)).join(', ')} (PortsToronto).`}
+  return `No cruise ships are scheduled in Toronto on ${fmtD(date)}. The 2026 season ran ${fmtD(CALLS[0].arrD)} to ${fmtD(CALLS[CALLS.length-1].arrD)} with ${CALLS.length} calls (PortsToronto). Dayweave uses the times you gave.`;
+}
+// getting back to the ship from downtown: walk if it's close, otherwise TTC or a taxi (the terminal is out in the Port Lands)
+function shipLeg(a){const d=km(a,TERMINAL.ll)*1.3,walk=d/SPEED()*60;if(d<=2.4)return{min:Math.max(4,Math.round(walk)),km:d,mode:P.stepFree?'roll':'walk'};return{min:Math.round(Math.min(walk,15+d/14*60)),km:d,mode:'transit'}}
+// Toronto Island ferry. Typical boardings per hour at Jack Layton Ferry Terminal by month, weekday/weekend and hour:
+// averages of the City of Toronto "Toronto Island Ferry Ticket Counts" redemptions, 2023 to Dec 2, 2026. Row = (month-1)*2 + weekend.
+const FERRY_PROF=[[0,0,0,0,0,0,30,24,39,20,49,55,31,48,41,68,68,48,23,18,15,12,10,4],[0,0,0,0,0,0,6,5,12,20,33,55,44,78,55,86,53,48,23,18,13,10,10,4],[0,0,0,0,0,0,30,29,45,19,51,59,42,70,59,91,77,68,26,20,20,13,21,4],[0,0,0,0,0,0,7,6,16,27,58,92,92,138,104,150,104,87,33,19,18,13,12,5],[0,0,0,0,0,0,35,28,48,23,64,67,64,84,72,122,82,89,54,37,25,21,15,7],[0,0,0,0,0,0,6,5,17,26,48,77,74,118,102,131,96,112,58,41,23,16,14,6],[0,0,0,0,0,0,39,32,59,48,107,145,138,172,152,207,141,152,121,80,45,33,20,10],[0,0,0,0,0,0,9,10,50,76,143,214,226,276,289,308,243,252,162,110,53,30,18,7],[0,0,0,0,0,0,35,37,102,156,276,345,345,373,371,362,275,267,205,140,94,53,31,18],[0,0,0,0,0,0,21,35,119,381,591,778,846,898,911,848,682,541,364,240,130,59,30,21],[0,0,0,0,0,0,35,44,130,396,560,612,584,556,522,448,368,341,352,243,133,86,34,11],[0,0,0,0,0,5,136,176,303,730,1054,1303,1395,1445,1426,1237,952,759,571,349,201,107,40,11],[0,0,0,0,0,0,32,55,241,859,1035,1098,1010,954,893,763,595,520,457,404,204,134,44,51],[0,0,0,0,0,0,20,79,295,1019,1435,1760,1997,2053,1911,1584,1281,973,713,460,288,113,53,15],[0,0,0,0,0,0,29,45,197,918,1218,1304,1172,1093,978,804,622,552,424,292,253,135,41,12],[0,2,0,0,0,11,122,142,331,929,1331,1659,1741,1810,1755,1548,1403,973,790,451,241,106,52,12],[0,0,0,0,0,0,29,37,100,239,376,495,477,489,443,390,301,351,240,134,67,39,70,10],[0,0,0,0,0,0,19,45,243,632,835,1105,1178,1236,1214,1040,936,642,453,231,131,57,34,9],[0,0,0,0,0,0,43,27,69,72,168,240,219,321,237,254,191,212,106,71,38,29,20,6],[0,0,0,0,0,0,13,14,54,122,223,386,420,509,506,516,369,362,192,87,55,40,26,12],[0,0,0,0,0,0,28,26,59,31,81,93,72,104,94,125,134,77,29,31,21,23,17,5],[0,0,0,0,0,0,9,8,27,43,86,135,120,186,141,205,117,102,39,34,23,20,18,5],[0,0,0,0,0,0,21,18,42,16,37,54,41,61,59,100,74,51,29,25,18,18,15,6],[0,0,0,0,0,0,5,4,11,21,38,67,63,86,69,91,55,56,24,21,20,15,16,6]];
+// winter timetable (Oct 14 to mid-April, Ward's Island only), toronto.ca: boats leave the city at these times and Ward's Island 15 min later
+const WARDS_OUT=[390,420,450,495,540,570,630,690,720,750,810,840,870,930,960,990,1050,1080,1110,1170,1230,1290,1350,1380,1410],WARDS_BACK=WARDS_OUT.map(x=>x+15);
+function ferrySeason(date){const md=date.slice(5);return md>='10-14'||md<'04-15'?'winter':md>='05-15'&&md<'09-15'?'summer':'shoulder'}
+function ferryTypical(date,min){const mo=+date.slice(5,7),we=[0,6].includes(dow(date))?1:0;return(FERRY_PROF[(mo-1)*2+we]||[])[Math.floor(min/60)%24]||0}
+const ferryLevel=n=>n<150?'quiet':n<500?'steady':n<1000?'busy':'very busy';
+function ferryNow(date,min){const n=torNow();
+  if(D.ferry&&date===n.date&&D.ferry.date===date&&min>=D.ferry.at-30&&min<=D.ferry.at+150)return{n:D.ferry.perHr,live:true,at:D.ferry.at,typ:ferryTypical(date,D.ferry.at-1)};
+  return{n:ferryTypical(date,min),live:false}}
+function ferryLine(date,min){const f=ferryNow(date,min),we=[0,6].includes(dow(date));
+  return f.live?`Ferry is ${ferryLevel(f.n)} now: ${f.n} boardings in the hour to ${h12(f.at)} (usually ${f.typ}), City of Toronto live counts`:`Ferry is usually ${ferryLevel(f.n)} around ${h12s(min)} on ${MON[+date.slice(5,7)-1]} ${we?'weekends':'weekdays'} (about ${f.n} boardings an hour)`}
+// winter: which boats to take for an island stop that starts at a and must be back at the city dock by b
+function islandTrip(date,a,b){if(ferrySeason(date)!=='winter')return null;const out=WARDS_OUT.find(x=>x>=a),back=[...WARDS_BACK].reverse().find(x=>x+15<=b);
+  return out!=null&&back!=null&&back>=out+45?{out,back,next:WARDS_BACK.find(x=>x>back)}:null}
 
 /* ================= state ================= */
 const LS='dayweave.v2';
@@ -562,12 +606,12 @@ function src(key,label,url,ok,detail){D.sources[key]={label,url,ok,detail,at:new
 /* ================= parsing the sentence ================= */
 const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,a:1};
 const toN=s=>NUM[s]??parseInt(s,10);
-const K={music:/live music|concert|\bgig|\bband|jazz|blues|\bmusic|\bshow\b/,food:/food|\beat|brunch|lunch|dinner|market|foodie|taco|coffee|caf[eé]|restaurant|snack|dumpling/,art:/\bart\b|arts|galler|street art|graffiti|photo/,sports:/sport|hockey|leafs|raptors|jays|\bgame\b|basketball|soccer|skating|skate/,nightlife:/nightlife|\bbars?\b|drinks|club|\bpub|cocktail|beer/,nature:/nature|\bparks?\b|outdoor|garden|lake|island|green space|waterfront/,shopping:/shop|vintage|thrift|boutique|\bmall/,history:/history|historic|heritage|landmark|architecture|museum|sights|sightseeing/};
+const K={music:/live music|concert|\bgig|\bband|jazz|blues|\bmusic|\bshow\b/,food:/food|\beat|brunch|lunch|dinner|market|foodie|taco|coffee|caf[eé]|restaurant|snack|dumpling/,art:/\bart\b|arts|galler|street art|graffiti|photo/,sports:/sport|hockey|leafs|raptors|jays|\bgame\b|basketball|soccer|skating|skate/,nightlife:/nightlife|\bbars?\b|drinks|club|\bpub|cocktail|beer/,nature:/nature|\bparks?\b|outdoor|garden|lake|island|green space|waterfront|ferr(?:y|ies)|boat tour|harbour tour/,shopping:/shop|vintage|thrift|boutique|\bmall/,history:/history|historic|heritage|landmark|architecture|museum|sights|sightseeing/};
 /* ---- things the group wants to avoid ---- */
-const KIND={museum:'rom hhf bat gar lcn cas fty ago moc',gallery:'ago moc hbf gar',market:'slm ken chn ebw',park:'tbw hip tmg hto sug rvf nps alg ebw',bar:'hor lee rex gro cam poe drk rav snd rsb',touristy:'cnt rip eat nps hhf cas lcn dis',crowded:'ken eat chn slm cnt rip dis nps',shopping:'eat cml ken chn dis',restaurant:'pai svl asm rex snd rsb rav chn'};
+const KIND={museum:'rom hhf bat gar lcn cas fty ago moc',gallery:'ago moc hbf gar',market:'slm ken chn ebw',park:'tbw hip tmg hto sug rvf nps alg ebw isl',bar:'hor lee rex gro cam poe drk rav snd rsb',touristy:'cnt rip eat nps hhf cas lcn dis hbt',crowded:'ken eat chn slm cnt rip dis nps',shopping:'eat cml ken chn dis',restaurant:'pai svl asm rex snd rsb rav chn'};
 const isKind=(v,k)=>(KIND[k]||'').split(' ').includes(v.id);
 // names people use for specific places
-const ALIAS={ago:'\\bago\\b|art gallery',rom:'\\brom\\b|royal ontario',cnt:'cn tower|\\bcn\\b',eat:'eaton',ken:'kensington',dis:'distillery',slm:'st\\.? ?lawrence',chn:'chinatown',hip:'high park',tbw:'trinity|bellwoods',rip:'ripley|aquarium',cas:'casa loma',hor:'horseshoe',rex:'\\brex\\b',mas:'massey',hhf:'hockey hall',nps:'nathan phillips|city hall',gra:'graffiti',hbf:'harbourfront',drk:'\\bdrake',lee:"lee'?s palace",snd:'sneaky',gro:'grossman',cam:'cameron house',poe:'poetry',rsb:'real sports',pai:'\\bpai\\b',svl:'seven lives',asm:'assembly',lib:'library',bat:'\\bbata\\b|shoe museum',gar:'gardiner',moc:'\\bmoca\\b|contemporary art',fty:'fort york',alg:'allan gardens',tmg:'music garden',hto:'\\bhto\\b',sug:'sugar beach',rvf:'riverdale',ebw:'brick works|evergreen',cml:'courage my love',lcn:'little canada',blz:'balzac',dmh:'danforth'};
+const ALIAS={ago:'\\bago\\b|art gallery',rom:'\\brom\\b|royal ontario',cnt:'cn tower|\\bcn\\b',eat:'eaton',ken:'kensington',dis:'distillery',slm:'st\\.? ?lawrence',chn:'chinatown',hip:'high park',tbw:'trinity|bellwoods',rip:'ripley|aquarium',cas:'casa loma',hor:'horseshoe',rex:'\\brex\\b',mas:'massey',hhf:'hockey hall',nps:'nathan phillips|city hall',gra:'graffiti',hbf:'harbourfront',drk:'\\bdrake',lee:"lee'?s palace",snd:'sneaky',gro:'grossman',cam:'cameron house',poe:'poetry',rsb:'real sports',pai:'\\bpai\\b',svl:'seven lives',asm:'assembly',lib:'library',bat:'\\bbata\\b|shoe museum',gar:'gardiner',moc:'\\bmoca\\b|contemporary art',fty:'fort york',alg:'allan gardens',tmg:'music garden',hto:'\\bhto\\b',sug:'sugar beach',rvf:'riverdale',ebw:'brick works|evergreen',cml:'courage my love',lcn:'little canada',blz:'balzac',dmh:'danforth',isl:"toronto island|\\bislands?\\b|ferry|ward'?s island|centre island",hbt:'boat tour|harbour (?:tour|cruise)'};
 // specific kinds are checked first: "coffee shops" means cafés (not all shops), "jazz bars" means jazz bars (not every bar)
 const AVOID_SPECIFIC=[
  [/caf[eé]s?(?![a-z])|coffee|espresso|latte/,'cafés',v=>/caf[eé]|coffee/i.test(v.n+' '+v.b)],
@@ -581,7 +625,9 @@ const AVOID_SPECIFIC=[
  [/\bjazz\b/,'jazz bars',v=>/jazz/i.test(v.n+' '+v.b)],
  [/\bblues\b/,'blues bars',v=>/blues/i.test(v.n+' '+v.b)],
  [/librar/,'libraries',v=>v.id==='lib'],
- [/beach|\blake\b|lakefront|waterfront|harbour/,'the waterfront',v=>['hto','sug','hbf','tmg'].includes(v.id)],
+ [/ferr(?:y|ies)|\bislands?\b/,'the Island ferry',v=>v.id==='isl'],
+ [/\bboats?(?: tours?| rides?)?\b|harbour (?:tours?|cruises?)/,'boat tours',v=>v.id==='hbt'],
+ [/beach|\blake\b|lakefront|waterfront|harbour/,'the waterfront',v=>['hto','sug','hbf','tmg','isl','hbt'].includes(v.id)],
  [/vintage|thrift|second.?hand/,'vintage shops',v=>['cml','ken'].includes(v.id)],
  [/\bfarms?\b|animals?/,'farms',v=>v.id==='rvf'],
  [/castle/,'castles',v=>v.id==='cas'],
@@ -691,11 +737,42 @@ function parse(text){
   r.car=/\bcar\b|drove|driving|parked|parking|green p/.test(t);
   const dm=text.match(/\b([A-Z][a-z]+)'s (?:car|van|truck|ride)/);if(dm)r.driver=dm[1];
   const pm=text.match(/parked (?:at|on|near|by) ([^.,;]+)/i)||text.match(/(green p[^.,;]*)/i);if(pm)r.park=pm[1].trim();
-  const stop=new Set('I We My Our The Live First Toronto Green Back One Two Three Four Saturday Sunday Monday Tuesday Wednesday Thursday Friday Tonight Tomorrow Today Queen King Bathurst Street St Ave Kensington Market Union CN Tower Lake Ontario Canada Leafs Raptors Jays Hall Park Just Me And Also Then Want Need Love Like Something Maybe Please Into Not Any Every Some Station Square Centre Center Gallery Museum Arena Hotel Tavern Island Islands Lawrence Spadina Yonge Dundas College Bloor Front Harbourfront Distillery Chinatown'.split(' '));
+  const stop=new Set('I We My Our The Live First Toronto Green Back One Two Three Four Saturday Sunday Monday Tuesday Wednesday Thursday Friday Tonight Tomorrow Today Queen King Bathurst Street St Ave Kensington Market Union CN Tower Lake Ontario Canada Leafs Raptors Jays Hall Park Just Me And Also Then Want Need Love Like Something Maybe Please Into Not Any Every Some Station Square Centre Center Gallery Museum Arena Hotel Tavern Island Islands Lawrence Spadina Yonge Dundas College Bloor Front Harbourfront Distillery Chinatown Viking Polaris Octantis Victory Pearl Mist Bellot Hanseatic Inspiration Ward Wards Centre Ferry Cruise Ship'.split(' '));
   for(const x of blank(text,spans).matchAll(/\b([A-Z][a-z]{2,})(?:'s)?\b/g)){const nm=x[1];if(!stop.has(nm)&&!(r.park&&r.park.includes(nm))&&!r.names.includes(nm)&&x.index>0&&!/[.!?]\s*$/.test(text.slice(0,x.index)))r.names.push(nm)}
   if(r.driver&&!r.names.includes(r.driver))r.names.unshift(r.driver);
   if(r.names.length>=r.people)r.people=clamp(r.names.length+1,1,8);
+  // places named in a positive way ("we'd love the Island") get a boost; not where the car is or where to meet
+  let tWant=tPos;if(r.park)tWant=tWant.replace(r.park.toLowerCase(),' ');tWant=tWant.replace(/(?:back|be|get|meet|return|end)(?: back| up)? (?:at|to|in) [^,.;]*/g,' ');
+  r.want=Object.entries(ALIAS).filter(([id,re])=>VI[id]&&new RegExp(re).test(tWant)).map(([id])=>id);
+  parseCruise(t,r);
   return r;
+}
+/* ---- port days: "our ship docks at 8, all aboard 4:30" ---- */
+const T_=String.raw`\s*(?:at|by|around|about|from|for|is|:)?\s*(?:at\s*|about\s*)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?`;
+const DOCK_RE=new RegExp(String.raw`(?:\bdock(?:s|ed|ing)?|\barriv(?:e|es|ing)|\bgets? in|\bcomes? in|\bpulls? in|\bin port|\bashore|\boff the (?:ship|boat)|\bdisembark(?:ing)?)`+T_);
+const ABOARD_RE=new RegExp(String.raw`(?:all[- ]?aboard|back on board|back (?:on|to|at) the (?:ship|boat)|(?:be|get) on board|board(?:ing)? (?:time|closes))(?:\s*time)?`+T_);
+const SAIL_RE=new RegExp(String.raw`(?:\bsails?|\bsailing|\bdepart(?:s|ure|ing)?|\b(?:ship|boat) leaves|\bleaves port|\bcasts? off)`+T_);
+function parseCruise(t,r){
+  r.ship=null;
+  const key=Object.keys(SHIPS).find(k=>SHIPS[k].re.test(t));
+  const cruise=/\bcruise|\bship\b|port day|all[- ]?aboard|shore (?:leave|day|excursion)|\bdock(?:s|ed|ing)?\b|disembark/.test(t);
+  if(!cruise&&!(key&&key!=='victory1'))return;
+  const date=planDate(),calls=callsOn(date);
+  const call=key?calls.find(c=>c.s===key)||null:(calls.length===1?calls[0]:null);
+  const s={key:key||(call&&call.s)||null,call,src:{}};s.name=s.key?SHIPS[s.key].n:null;
+  const grab=(re,f)=>{const m=t.match(re);return m?f(m[1],m[2],m[3]):null};
+  // docking is a morning time unless it says pm ("docks at 1" means 1 pm); all-aboard and sailing are afternoon/evening
+  let dock=grab(DOCK_RE,(h,m,ap)=>ap?parseTime(h,m,ap,false):((+h<5?+h+12:+h)*60+ +(m||0)));
+  let aboard=grab(ABOARD_RE,(h,m,ap)=>parseTime(h,m,ap,true)),sail=grab(SAIL_RE,(h,m,ap)=>parseTime(h,m,ap,true));
+  if(dock!=null)s.src.dock='you';else if(call&&call.arrD===date){dock=call.arrMin;s.src.dock='schedule'}else if(call){s.src.dock='overnight'}else{dock=480;s.src.dock='assumed'}
+  if(sail!=null)s.src.sail='you';else if(call&&call.depD===date){sail=call.depMin;s.src.sail='schedule'}
+  if(aboard!=null)s.src.aboard='you';else if(sail!=null){aboard=sail-30;s.src.aboard='sail'}else if(r.hard!=null){aboard=r.hard;s.src.aboard='you'}else if(call&&call.depD>date){s.src.aboard='overnight'}else{aboard=990;s.src.aboard='assumed'}
+  if(aboard!=null&&dock!=null&&aboard<=dock)aboard+=720;
+  s.late=dock!=null?(S.shipLate||0):0;if(s.late)dock+=s.late;
+  Object.assign(s,{dock,aboard,sail});
+  r.hard=aboard;r.backTo=null;
+  if(dock!=null){const st=dock+45;if(r.start==null||r.start<st)r.start=st}
+  r.ship=s;
 }
 
 /* ================= group ================= */
@@ -742,6 +819,7 @@ function ohRanges(oh,d){
 }
 const ohOf=v=>(D.osm[v.osm]&&D.osm[v.osm].oh)||v.oh||null;
 function openFor(v,date,a,b){
+  if(v.season){const md=date.slice(5);if(md<v.season[0]||md>v.season[1])return false}
   if(S.sim.close&&PLAN&&PLAN.closeId===v.id&&b>PLAN.closeAt)return false;
   const oh=ohOf(v);if(!oh)return true;
   const d=dow(date);const rs=[...ohRanges(oh,d),...ohRanges(oh,(d+6)%7).filter(r=>r[1]>1440).map(r=>[r[0]-1440,r[1]-1440])];
@@ -785,6 +863,7 @@ function scoreVenue(v,ctx){
     if(ctx.t>sunset(ctx.date)&&!['music','nightlife','sports'].some(k=>v.t.includes(k))){s-=2;parts.push(['Outdoors after dark',-2])}}
   if(P.first&&v.lm){s+=1.2;parts.push(['First-visit landmark',1.2])}
   if(v.ev){s+=2;parts.push(['Live event tonight (Ticketmaster)',2])}
+  if((P.want||[]).includes(v.id)){s+=8;parts.push(['You named it',8])}
   if((S.include||[]).includes(v.id)){
     // an added place waits for its own time of day (a gig waits for evening) unless that time never comes today
     let later=false;if(!v.s.includes(tod)&&ctx.end)for(let t=ctx.t+30;t<ctx.end-60;t+=30)if(v.s.includes(todOf(t))){later=true;break}
@@ -797,12 +876,15 @@ function candidatesAt(ctx,exclude){
     if(ctx.used.has(v.id)||exclude.has(v.id)||avoidOf(v))continue;
     if(P.stepFree&&wcOf(v)==='no')continue;
     if(P.avoidFar&&ctx.used.size&&km(ctx.prev,v.ll)>1.5)continue;
-    const leg=ctx.prev?legEst(ctx.prev,v.ll):{min:0};
+    const leg=ctx.prev?(ctx.fromShip&&!ctx.used.size?shipLeg(v.ll):legEst(ctx.prev,v.ll)):{min:0};
     let a=ctx.t+leg.min,wait=0;if(v.ev){if(v.start<a||v.start>a+120)continue;a=v.start}
     // arriving a little early (a gig before 7:30 pm)? wait up to 45 min for the place's right time of day
     else if(!v.s.includes(todOf(a))&&((S.include||[]).includes(v.id)||v.s==='e')){for(let w=15;w<=45;w+=15)if(v.s.includes(todOf(a+w))){wait=w;a+=w;break}}
     // a stop can be shortened (down to 60% of its usual length) to fit before the trip home
-    let dur=v.d;const avail=ctx.end-ctx.homeEst(v)-a;if(avail<dur){if(!v.ev&&avail>=Math.max(30,v.d*.6))dur=Math.floor(avail);else continue}
+    let dur=v.d;
+    // winter island trips follow the real timetable: the stop ends when the boat back reaches the city
+    if(v.id==='isl'){const tr=islandTrip(ctx.date,a,a+v.d+30);if(tr)dur=tr.back+15-a}
+    const avail=ctx.end-ctx.homeEst(v)-a;if(avail<dur){if(!v.ev&&avail>=Math.max(30,v.d*.6))dur=Math.floor(avail);else continue}
     const b=a+dur;
     if(!v.ev&&!openFor(v,ctx.date,a,b))continue;
     const isInc=(S.include||[]).includes(v.id);if(v.c>Math.max(0,ctx.budgetLeft-(isInc?0:ctx.reserve||0)))continue;
@@ -817,7 +899,9 @@ function buildPlan(){
   let end=P.hard??(P.evening||P.ints.includes('music')?23*60:21*60);
   const budget=P.budget??80;
   const exclude=new Set(S.exclude||[]);
-  const ctx={date,G,t:start,end,prev:car?car.ll:[43.6505,-79.392],used:new Set(),served:new Set(),budgetLeft:budget,lastMeal:-999,homeEst:v=>car?legEst(v.ll,car.ll).min+20:15};
+  const ship=P.ship;VI.isl.b=(ferrySeason(date)==='winter'?"Ward's Island ferry":'Centre Island ferry')+' + island walk';
+  const ctx={date,G,t:start,end,prev:ship?TERMINAL.ll:car?car.ll:[43.6505,-79.392],fromShip:!!ship,used:new Set(),served:new Set(),budgetLeft:budget,lastMeal:-999,
+    homeEst:v=>ship?shipLeg(v.ll).min+(P.stepFree?25:20):car?legEst(v.ll,car.ll).min+20:15};
   const stops=[];let guard=0;
   const wantsMusic=G.total.music>0;
   while(guard++<20&&stops.length<7){
@@ -840,7 +924,8 @@ function buildPlan(){
   }
   const last=stops.length?stops[stops.length-1]:null;
   let home=null;
-  if(car&&last){const lg=legEst(last.v.ll,car.ll);home={kind:'car',label:car.label,ll:car.ll,a:last.b+lg.min,leg:lg,driver:(G.M.find(m=>m.driver)||{}).name}}
+  if(ship&&last){const lg=shipLeg(last.v.ll);home={kind:'ship',label:TERMINAL.label,ll:TERMINAL.ll,a:last.b+lg.min,leg:lg}}
+  else if(car&&last){const lg=legEst(last.v.ll,car.ll);home={kind:'car',label:car.label,ll:car.ll,a:last.b+lg.min,leg:lg,driver:(G.M.find(m=>m.driver)||{}).name}}
   else if(last){home={kind:'end',label:'Day wraps up',ll:last.v.ll,a:last.b,leg:{min:0,km:0}}}
   PLAN={date,start,end,stops,home,budget,cost:stops.reduce((a,s)=>a+s.v.c,0),built:new Date(),closeId:PLAN&&PLAN.closeId,closeAt:PLAN&&PLAN.closeAt};
   markRisks();
@@ -850,9 +935,10 @@ function markRisks(){if(!PLAN)return;PLAN.stops.forEach(s=>{s.risk=null;if(!s.v.
 
 /* ================= routing (Valhalla, FOSSGIS) ================= */
 let routeSeq=0;
+const homeTrip=h=>!!h&&(h.kind==='car'||h.kind==='ship');
 async function routePlan(){
   if(!PLAN||!PLAN.stops.length)return;
-  const seq=++routeSeq;const pts=PLAN.stops.map(s=>s.v.ll);if(PLAN.home&&PLAN.home.kind==='car')pts.push(PLAN.home.ll);
+  const seq=++routeSeq;const pts=PLAN.stops.map(s=>s.v.ll);if(homeTrip(PLAN.home))pts.push(PLAN.home.ll);
   if(pts.length<2){D.routeLegs=[];drawPlan();return}
   const lit=PLAN.stops.some(s=>s.b>sunset(PLAN.date));
   const body={locations:pts.map(p=>({lat:p[0],lon:p[1]})),costing:'pedestrian',costing_options:{pedestrian:{type:P.stepFree?'wheelchair':'foot',use_lit:lit?1:0}},directions_options:{units:'kilometers'},exclude_locations:(S.reports||[]).slice(0,20).map(r=>({lat:r.ll[0],lon:r.ll[1]}))};
@@ -873,8 +959,11 @@ function retime(){
     const roll=leg.min,mode=leg.km>2.4?'streetcar':(P.stepFree?'roll':'walk');const tm=mode==='streetcar'?Math.min(roll,12+leg.km/14*60):roll;
     s.leg={min:Math.round(tm),km:leg.km,mode};
     if(!s.v.ev){const dur=s.b-s.a;const na=Math.max(s.a,p.b+s.leg.min);if(na!==s.a){s.a=na;s.b=na+dur}}}
-  const h=PLAN.home;if(h&&h.kind==='car'){const leg=L[PLAN.stops.length-1];if(leg){h.leg={min:Math.round(leg.min),km:leg.km,mode:P.stepFree?'roll':'walk'}}const last=PLAN.stops[PLAN.stops.length-1];
-    if(last.b+h.leg.min>PLAN.end-10){last.b=Math.max(last.a+45,PLAN.end-20-h.leg.min)}h.a=last.b+h.leg.min}
+  const h=PLAN.home;if(homeTrip(h)){const leg=L[PLAN.stops.length-1];
+    // back to the ship: walk if it's close, otherwise TTC or a taxi (never slower than walking)
+    if(leg)h.leg=h.kind==='ship'&&leg.km>2.4?{min:Math.round(Math.min(leg.min,15+leg.km/14*60)),km:leg.km,mode:'transit'}:{min:Math.round(leg.min),km:leg.km,mode:P.stepFree?'roll':'walk'};
+    const last=PLAN.stops[PLAN.stops.length-1],keep=h.kind==='ship'?(P.stepFree?25:20):10;
+    if(last.b+h.leg.min>PLAN.end-keep){last.b=Math.max(last.a+(h.kind==='ship'?30:45),PLAN.end-keep-(h.kind==='ship'?0:10)-h.leg.min)}h.a=last.b+h.leg.min}
   markRisks();
 }
 
@@ -941,12 +1030,15 @@ function drawPlan(){
   G_.plan.clearLayers();if(!PLAN||!(cur==='see'||cur==='trust'||cur==='adapt'))return;
   const ss=sunset(PLAN.date),L_=D.routeLegs;
   const legsCoords=PLAN.stops.slice(1).map((s,i)=>L_&&L_[i]?L_[i].coords:[PLAN.stops[i].v.ll,s.v.ll]);
-  if(PLAN.home&&PLAN.home.kind==='car')legsCoords.push(L_&&L_[PLAN.stops.length-1]?L_[PLAN.stops.length-1].coords:[PLAN.stops[PLAN.stops.length-1].v.ll,PLAN.home.ll]);
+  if(homeTrip(PLAN.home))legsCoords.push(L_&&L_[PLAN.stops.length-1]?L_[PLAN.stops.length-1].coords:[PLAN.stops[PLAN.stops.length-1].v.ll,PLAN.home.ll]);
   const all=[];
   legsCoords.forEach((c,i)=>{const dep=PLAN.stops[i].b;all.push(...c);
     if(dep>=ss)L.polyline(c,{color:'#3d6f9c',weight:20,opacity:.45,lineCap:'round'}).addTo(G_.plan);
     const isHome=i===PLAN.stops.length-1;const mode=(isHome?PLAN.home.leg:PLAN.stops[i+1].leg)||{};
     L.polyline(c,{color:'#c8f25a',weight:5,opacity:.95,dashArray:isHome||mode.mode==='streetcar'?'2 9':null,lineCap:'round'}).addTo(G_.plan)});
+  // port day: the ship's terminal, and the trip from it to the first stop
+  if(PLAN.home&&PLAN.home.kind==='ship'){const a=PLAN.stops[0];if(a){const c=[TERMINAL.ll,a.v.ll];L.polyline(c,{color:'#7cc0f5',weight:4,dashArray:'2 9',opacity:.9,lineCap:'round'}).addTo(G_.plan);all.push(...c)}
+    L.marker(TERMINAL.ll,{icon:icon('pin p','⚓',30)}).bindTooltip(`${TERMINAL.label} · ${TERMINAL.addr}`,{direction:'top',offset:[0,-16]}).addTo(G_.plan)}
   PLAN.stops.forEach((s,i)=>{const m=L.marker(s.v.ll,{icon:icon('pin'+(s.risk?' risk':'')+(sel===i?' sel':''),String(i+1))}).addTo(G_.plan);m.on('click',()=>selectStop(i));m.bindTooltip(s.v.n,{direction:'top',offset:[0,-16]})});
   if(cur==='see'&&all.length&&!drawPlan.fitted){map.fitBounds(L.latLngBounds(all).pad(.15),fitPad([380,60],[560,240]));drawPlan.fitted=true}
   updateScrubMarker();
@@ -999,8 +1091,15 @@ function renderAsk(){
   if(P.stepFree)c.push(`<span class="chip">Step-free routes</span>`);
   P.ints.forEach(k=>c.push(`<span class="chip">${esc(INT[k])}${k==='music'&&P.evening?' · evening':''}</span>`));
   if(P.first)c.push(`<span class="chip">First visit · landmarks</span>`);
-  if(P.start!=null)c.push(`<span class="chip">Start ${h12(P.start)}</span>`);
-  if(P.hard!=null)c.push(`<span class="chip warn">Hard stop ${h12(P.hard)}</span>`);
+  const sh=P.ship,from=k=>({schedule:' · port schedule',assumed:' · assumed',sail:' · 30 min before sailing'}[k]||'');
+  if(sh){c.push(`<span class="chip info">⚓ Port day${sh.name?' · '+esc(sh.name):''}</span>`);
+    if(sh.dock!=null)c.push(`<span class="chip">Docks ${h12(sh.dock)}${sh.late?` (${sh.late} min late)`:from(sh.src.dock)}</span>`);else c.push(`<span class="chip">Ship in port overnight</span>`);
+    if(P.start!=null)c.push(`<span class="chip">Ashore ${h12(P.start)}</span>`);
+    if(sh.aboard!=null)c.push(`<span class="chip warn">All aboard ${h12(sh.aboard)}${from(sh.src.aboard)}</span>`);
+    if(sh.sail!=null)c.push(`<span class="chip">Sails ${h12(sh.sail)}${from(sh.src.sail)}</span>`);
+    if(!callsOn(planDate()).length)c.push(`<span class="chip dim">No ships in port ${esc(fmtD(planDate()))} · season is Apr–Oct</span>`)}
+  else{if(P.start!=null)c.push(`<span class="chip">Start ${h12(P.start)}</span>`);
+  if(P.hard!=null)c.push(`<span class="chip warn">Hard stop ${h12(P.hard)}</span>`)}
   if(car)c.push(`<span class="chip info">Car · ${esc(car.label.replace(/^Green P · /,'Green P '))}</span>`);
   P.avoid.forEach(a=>c.push(`<span class="chip warn">Avoid · ${esc(a.label)}</span>`));
   if(P.avoidFar)c.push(`<span class="chip warn">Avoid · long walks</span>`);
@@ -1008,7 +1107,12 @@ function renderAsk(){
   drawCandidates();
   renderLayerStatus();
 }
-let pt;$('#prompt').addEventListener('input',e=>{S.prompt=e.target.value;save();clearTimeout(pt);pt=setTimeout(()=>{P=parse(S.prompt);S.members=null;syncMembers();PLAN=null;renderAsk();drawCar()},250)});
+const EXAMPLES={night:"First time in Toronto with 3 friends. ~$60 each, one of us uses a wheelchair. Live music tonight, back to Sam's car by 11:30.",
+  cruise:"Our cruise ship docks at 8 and all aboard is 4:30. Four of us, $70 each, first time in Toronto. We'd love food, local history and the Island."};
+$('#tryrow').onclick=e=>{const b=e.target.closest('[data-ex]');if(!b)return;const p=$('#prompt');p.value=EXAMPLES[b.dataset.ex];
+  if(b.dataset.ex==='cruise'&&S.dateKey==='today'&&torNow().min>14*60){S.dateKey='tomorrow';loadEvents();toast('Planning for tomorrow: today’s all-aboard time is too close.')}
+  p.dispatchEvent(new Event('input'))};
+let pt;$('#prompt').addEventListener('input',e=>{S.prompt=e.target.value;S.shipLate=0;save();clearTimeout(pt);pt=setTimeout(()=>{P=parse(S.prompt);S.members=null;syncMembers();PLAN=null;renderAsk();drawCar()},250)});
 $('#go-blend').onclick=async()=>{P=parse(S.prompt);syncMembers();
   if(P.park&&!/green p/i.test(P.park)&&S.carLabel!==P.park){try{const j=await getJSON('https://nominatim.openstreetmap.org/search?format=json&limit=1&viewbox=-79.64,43.86,-79.11,43.58&bounded=1&q='+encodeURIComponent(P.park+', Toronto'));if(j[0]){S.carLL=[+j[0].lat,+j[0].lon];S.carLabel=P.park;save()}}catch(e){}}
   else if(!P.park){S.carLL=null;S.carLabel=null}
@@ -1043,7 +1147,8 @@ function renderBlend(){
   {const b=P.budget??80,n=M.length;
    R.push(`<b>$${b} per person${n>1?` · $${b*n} for all ${n} of you`:''}.</b> ${P.budget==null?'No budget was given, so Dayweave assumed $80 each. ':P.budgetTotal?`Your $${b*n} total is split evenly. `:''}Every stop is priced per person and the whole day stays under $${b} each. Dayweave spends where the group overlaps and saves where it doesn't.`)}
   if(hl.length)R.push(`<b>One highlight each.</b> ${hl.join(', ')}.`);
-  if(P.hard!=null||car)R.push(`<b>${car?`Back at ${esc(drv?drv.name+"'s":'the')} car`:'Home'}${P.hard!=null?' by '+h12(P.hard).replace(':00',''):''}.</b> This comes from private data and stays on this device.`);
+  if(P.ship){const sh=P.ship;R.push(`<b>${sh.aboard!=null?'Back on board by '+h12(sh.aboard):'Back to the ship tonight'}.</b> ${sh.aboard!=null?`All aboard is the hard stop${sh.sail!=null?` (the ship sails at ${h12(sh.sail)})`:''}. Dayweave keeps a ${P.stepFree?25:20}-minute buffer on top of the trip back to the ${esc(TERMINAL.label)} in the Port Lands, and the alerts start an hour before you need to leave.`:'The ship stays overnight, so the day ends whenever the group likes.'}`)}
+  else if(P.hard!=null||car)R.push(`<b>${car?`Back at ${esc(drv?drv.name+"'s":'the')} car`:'Home'}${P.hard!=null?' by '+h12(P.hard).replace(':00',''):''}.</b> This comes from private data and stays on this device.`);
   R.push(`<b>Live city first.</b> Weather, TTC and opening hours are checked for ${esc(DAYS[dow(planDate())])} before anything is suggested.`);
   $('#rules').innerHTML=R.map(r=>`<div class="rule">${r}</div>`).join('');
 }
@@ -1075,6 +1180,7 @@ $('#go-see').onclick=()=>{buildPlan();routePlan();location.hash='#see'};
 function stopDetail(s){
   const bits=[s.who];if(s.v.b)bits.push(s.v.b);bits.push(s.v.c?(s.v.id==='ago'?'$0–30':'$'+s.v.c):'free');
   if(P.stepFree){const wc=wcOf(s.v);bits.push(wc==='yes'?'step-free':wc==='limited'?'limited access':'access not mapped')}
+  if(s.v.id==='isl'&&PLAN){const tr=islandTrip(PLAN.date,s.a,s.b);if(tr)bits.push(`boats ${h12(tr.out)} out, ${h12(tr.back)} back`);bits.push(ferryLine(PLAN.date,s.a))}
   return bits.join(' · ');
 }
 function renderSee(){
@@ -1082,7 +1188,10 @@ function renderSee(){
   $('#itin-title').textContent='Our '+DAYS[dow(date)];
   $('#itin-cost').textContent=`$${PLAN.cost} / person`;
   const H=[];
-  if(!PLAN.stops.length)H.push(`<p class="note">Nothing fits that window right now. Try a later hard stop, another day, or a bigger budget.</p>`);
+  const sh=P.ship;
+  if(sh){const f=PLAN.stops[0],l0=f?shipLeg(f.v.ll):null;
+    H.push(`<div class="stop home ship"><span class="t">${sh.dock!=null?hm(sh.dock):'—'}</span><span><div class="n">⚓ ${sh.dock!=null?'Ship docks':'Ship in port'}${sh.name?' · '+esc(sh.name):''}</div><div class="d">${esc(TERMINAL.label)}, ${esc(TERMINAL.addr)}${sh.dock!=null?` · about 45 min to get off and through the terminal${sh.late?` · running ${sh.late} min late`:''}`:''}${l0?` · then ${l0.min}-min ${esc(modeWord(l0))} to ${esc(f.v.n)}`:''}</div><div class="d sn">${esc(shipNote(PLAN.date,sh.key))}</div></span><button class="sw" type="button" data-late>${sh.late?`${sh.late} min late · +30`:'Ship late?'}</button></div>`)}
+  if(!PLAN.stops.length)H.push(`<p class="note">${sh&&sh.aboard!=null&&PLAN.date===torNow().date&&torNow().min>sh.aboard-90?`All aboard is ${h12(sh.aboard)}, so there's no time left for a day ashore today. Pick Tomorrow above to plan a port day.`:'Nothing fits that window right now. Try a later hard stop, another day, or a bigger budget.'}</p>`);
   PLAN.stops.forEach((s,i)=>{let d=esc(stopDetail(s)),cls='';
     if(s.risk){cls=' risk';d=s.risk.kind==='rain'?`${s.v.in?'Indoors':'Outdoors'} · watching the weather (rain from ${h12(s.risk.at)})`:s.risk.kind==='cold'?`Outdoors · ${Math.round(s.risk.t)}°C, watching the weather`:'May be closed at this time · watching hours'}
     const legTxt=i>0&&s.leg?`<div class="d" style="font-size:12.5px;color:#8a939b">${s.leg.mode==='streetcar'?'low-floor streetcar or ':''}${Math.round(s.leg.min)} min ${s.leg.mode==='streetcar'?'':s.leg.mode} · ${s.leg.km.toFixed(1)} km</div>`:'';
@@ -1090,7 +1199,8 @@ function renderSee(){
     if(optOpen===i){const alts=altsFor(i,false).slice(0,4);
       opts=`<div class="opts"><div class="eyebrow">Other places that fit ${hm(s.a)}–${hm(s.b)}</div>${alts.length?alts.map(o=>`<div class="opt"><span class="on2">${esc(o.v.n)}</span><span class="od">${esc(optLine(o.v,o.d1))}</span><button type="button" data-pick="${i}" data-v="${esc(o.v.id)}">Choose</button></div>`).join(''):'<span class="od note">Nothing else is open, in budget and close enough for this slot.</span>'}<button class="sw" type="button" data-swap="${i}" style="justify-self:start">Not for us: let Dayweave pick</button></div>`}
     H.push(`<div class="stop${cls}${sel===i?' sel':''}" data-i="${i}" role="button" tabindex="0"><span class="t">${hm(s.a)}</span><span><div class="n">${esc(s.v.n)}</div><div class="d">${d}</div>${legTxt}</span><button class="sw" type="button" data-opt="${i}" aria-expanded="${optOpen===i}">${optOpen===i?'Close':'Options'}</button>${opts}</div>`)});
-  if(PLAN.home&&PLAN.home.kind==='car'){const buf=PLAN.end-PLAN.home.a;H.push(`<div class="stop home"><span class="t">${hm(PLAN.home.a)}</span><span><div class="n">Back at ${esc(PLAN.home.driver?PLAN.home.driver+"'s":'the')} car</div><div class="d">${esc(PLAN.home.label)} · ${buf>=0?Math.round(buf)+' min buffer before '+h12(PLAN.end).replace(' pm','').replace(' am',''):'over the hard stop'}</div></span><span></span></div>`)}
+  if(PLAN.home&&PLAN.home.kind==='ship'){const h=PLAN.home,buf=Math.round(PLAN.end-h.a);H.push(`<div class="stop home"><span class="t">${hm(h.a)}</span><span><div class="n">Back on board${sh&&sh.name?' the '+esc(sh.name):''}</div><div class="d">${esc(TERMINAL.label)} · ${Math.round(h.leg.min)}-min ${esc(modeWord(h.leg))}${sh&&sh.aboard!=null?` · ${buf>=0?buf+' min to spare before':'misses'} all aboard ${h12(sh.aboard)}`:''}${sh&&sh.sail!=null?` · sails ${h12(sh.sail)}`:''}</div></span><span></span></div>`)}
+  else if(PLAN.home&&PLAN.home.kind==='car'){const buf=PLAN.end-PLAN.home.a;H.push(`<div class="stop home"><span class="t">${hm(PLAN.home.a)}</span><span><div class="n">Back at ${esc(PLAN.home.driver?PLAN.home.driver+"'s":'the')} car</div><div class="d">${esc(PLAN.home.label)} · ${buf>=0?Math.round(buf)+' min buffer before '+h12(PLAN.end).replace(' pm','').replace(' am',''):'over the hard stop'}</div></span><span></span></div>`)}
   $('#stops').innerHTML=H.join('');
   const totalKm=D.routeLegs?D.routeLegs.reduce((a,l)=>a+l.km,0):null;
   $('#lg-route').textContent=(P.stepFree?'Step-free route':'Walking route')+(totalKm?` · ${totalKm.toFixed(1)} km`:'');
@@ -1134,6 +1244,8 @@ function useVenue(i,v){
   optOpen=-1;markRisks();toast(`${v.n} is in the plan at ${h12(s.a)}.`);routePlan();renderSee();
 }
 $('#stops').onclick=e=>{
+  if(e.target.closest('[data-late]')){e.stopPropagation();S.shipLate=((S.shipLate||0)+30)%120;save();P=parse(S.prompt);replan();
+    toast(S.shipLate?`Ship running ${S.shipLate} min late. The day now starts at ${h12(P.start)} and still ends at all aboard.`:'Ship back on time.',3600);return}
   const pk=e.target.closest('[data-pick]');if(pk){e.stopPropagation();useVenue(+pk.dataset.pick,VI[pk.dataset.v]||D.events.find(x=>x.id===pk.dataset.v));return}
   const op=e.target.closest('[data-opt]');if(op){e.stopPropagation();const i=+op.dataset.opt;optOpen=optOpen===i?-1:i;renderSee();return}
   const sw=e.target.closest('[data-swap]');if(sw){e.stopPropagation();const s=PLAN.stops[+sw.dataset.swap];S.exclude=[...(S.exclude||[]),s.v.id];S.include=(S.include||[]).filter(x=>x!==s.v.id);save();optOpen=-1;toast(`Swapped out ${s.v.n}. Finding the next best fit…`);replan();return}
@@ -1187,7 +1299,7 @@ let scrubM=null;
 function posAt(T){
   if(!PLAN||!PLAN.stops.length)return null;const st=PLAN.stops;
   for(let i=0;i<st.length;i++){if(T<st[i].a){if(i===0)return st[0].v.ll;const prev=st[i-1],f=clamp((T-prev.b)/Math.max(1,st[i].a-prev.b),0,1);return along(i-1,f)||st[i].v.ll}if(T<=st[i].b)return st[i].v.ll}
-  const last=st[st.length-1];if(PLAN.home&&PLAN.home.kind==='car'){const f=clamp((T-last.b)/Math.max(1,PLAN.home.a-last.b),0,1);return along(st.length-1,f)||PLAN.home.ll}return last.v.ll;
+  const last=st[st.length-1];if(homeTrip(PLAN.home)){const f=clamp((T-last.b)/Math.max(1,PLAN.home.a-last.b),0,1);return along(st.length-1,f)||PLAN.home.ll}return last.v.ll;
 }
 function along(i,f){const L_=D.routeLegs;if(!L_||!L_[i])return null;const c=L_[i].coords;return c[Math.min(c.length-1,Math.floor(f*(c.length-1)))]}
 function updateScrubMarker(){if(cur!=='see'||!PLAN){if(scrubM){G_.me.clearLayers();scrubM=null}return}const p=posAt(+$('#scrub').value);if(!p)return;if(!scrubM){scrubM=L.marker(p,{icon:icon('me','',18),interactive:false,zIndexOffset:1000}).addTo(G_.me)}else scrubM.setLatLng(p)}
@@ -1196,6 +1308,8 @@ function narrative(T){
   const at=st.find(s=>T>=s.a&&T<=s.b),next=st.find(s=>s.a>T);
   if(at){let x=`At ${at.v.n}.`;if(at.v.id==='ken'&&T>=780&&T<=960)x='Kensington is at its busiest.'+(P.stepFree?` Dayweave keeps the group on wide sidewalks with curb cuts${S.members.find(m=>m.wc)?' so '+S.members.find(m=>m.wc).name+' has room to move':''}.`:'');if(/market/i.test(at.v.n)&&T<720&&at.v.id!=='ken')x=`${at.v.n} is open and busy.`;out.push(x)}
   else if(next&&T>=PLAN.start){const prev=st[st.indexOf(next)-1];if(prev)out.push(`${next.leg&&next.leg.mode==='streetcar'?'Riding':P.stepFree?'Rolling':'Walking'} to ${next.v.n}.`)}
+  else if(PLAN.home&&T>(st.length?st[st.length-1].b:0)&&PLAN.home.kind==='ship')out.push(`Heading back to the ship: ${Math.round(PLAN.home.leg.min)}-min ${modeWord(PLAN.home.leg)} to the Port Lands, with ${Math.round(PLAN.end-PLAN.home.a)} min to spare before all aboard.`);
+  else if(P.ship&&st.length&&T<st[0].a&&P.ship.dock!=null&&T>=P.ship.dock)out.push(`Off the ship at the ${TERMINAL.label} and on the way to ${st[0].v.n}.`);
   else if(PLAN.home&&T>(st.length?st[st.length-1].b:0)&&PLAN.home.kind==='car')out.push(`Dayweave times the ${P.stepFree?'roll':'walk'} to ${PLAN.home.driver?PLAN.home.driver+"'s":'the'} car${T>=sunset(date)?' along lit, busy blocks':''} and keeps a ${Math.round(PLAN.end-PLAN.home.a)}-minute buffer.`);
   const rain=firstRain(date,T,T+240);
   if(rain!=null){const atRisk=st.filter(s=>!s.v.in&&s.b>rain&&s.a<rain+120);out.push(`Rain is likely from ${h12(rain)}${atRisk.length?`, so ${atRisk.map(s=>s.v.n).join(' and ')} ${atRisk.length>1?'are':'is'} at risk`:''}.`)}
@@ -1322,8 +1436,8 @@ function renderTrust(){
      ${mc!=null?`<br><span class="note">${mc} reported incidents within 200 m in the last 12 months (TPS open data). Downtown blocks run high; use as context.</span>`:''}
      ${s.v.url?`<br><a href="${esc(s.v.url)}" target="_blank" rel="noopener">Tickets</a>`:''}</span></div>`}).join('')||'<p class="note">No stops yet.</p>';
   const h=PLAN.home;
-  $('#t-home').innerHTML=h&&h.kind==='car'?`<div class="trow"><span class="tt">${hm(h.a)}</span><span><b>Back at ${esc(h.driver?h.driver+"'s":'the')} car</b> · ${esc(h.label)}<br>${Math.round(h.leg.min)} min ${h.leg.mode||'walk'} · ${h.leg.km.toFixed(1)} km from ${esc(PLAN.stops[PLAN.stops.length-1].v.n)}<br>${PLAN.end-h.a>=0?`<span class="ok">${Math.round(PLAN.end-h.a)}-minute buffer</span> before the ${h12(PLAN.end)} hard stop`:`<span class="bad">Runs ${Math.round(h.a-PLAN.end)} min past</span> the hard stop`}<br>${h.a>=ss?`After dark (sunset ${h12(ss)}): route requested with Valhalla's lit-street preference.`:''}</span></div>`:`<p class="note">No car or hard stop given. Add "back to my car at Union Station by 10" to the sentence to get a timed journey home.</p>`;
-  const order=['wx','ttc','osm','valhalla','tm','tps'];
+  $('#t-home').innerHTML=h&&h.kind==='ship'?`<div class="trow"><span class="tt">${hm(h.a)}</span><span><b>Back on board</b> · ${esc(TERMINAL.label)}, ${esc(TERMINAL.addr)}<br>${Math.round(h.leg.min)}-min ${esc(modeWord(h.leg))} · ${h.leg.km.toFixed(1)} km from ${esc(PLAN.stops[PLAN.stops.length-1].v.n)}${h.leg.mode==='transit'?' (TTC estimate; a taxi is usually quicker)':''}<br>${P.ship.aboard!=null?(PLAN.end-h.a>=0?`<span class="ok">${Math.round(PLAN.end-h.a)} min to spare</span> before all aboard at ${h12(PLAN.end)}`:`<span class="bad">Misses all aboard by ${Math.round(h.a-PLAN.end)} min</span>`):'The ship stays overnight, so there is no all-aboard time today.'}${P.ship.sail!=null?` · sails ${h12(P.ship.sail)}`:''}<br><span class="note">${esc(shipNote(PLAN.date,P.ship.key))}</span></span></div>`:h&&h.kind==='car'?`<div class="trow"><span class="tt">${hm(h.a)}</span><span><b>Back at ${esc(h.driver?h.driver+"'s":'the')} car</b> · ${esc(h.label)}<br>${Math.round(h.leg.min)} min ${h.leg.mode||'walk'} · ${h.leg.km.toFixed(1)} km from ${esc(PLAN.stops[PLAN.stops.length-1].v.n)}<br>${PLAN.end-h.a>=0?`<span class="ok">${Math.round(PLAN.end-h.a)}-minute buffer</span> before the ${h12(PLAN.end)} hard stop`:`<span class="bad">Runs ${Math.round(h.a-PLAN.end)} min past</span> the hard stop`}<br>${h.a>=ss?`After dark (sunset ${h12(ss)}): route requested with Valhalla's lit-street preference.`:''}</span></div>`:`<p class="note">No car or hard stop given. Add "back to my car at Union Station by 10" to the sentence to get a timed journey home.</p>`;
+  const order=['wx','ttc','osm','valhalla','tm','tps','greenp','ports','ferry'];
   $('#t-src').innerHTML=order.filter(k=>D.sources[k]).map(k=>{const x=D.sources[k];return `<div class="src"><span class="sd" style="background:${x.ok===true?'#7fbf2a':x.ok===false?'#f07b52':'#c5bfb3'}"></span><span><b>${esc(x.label)}</b><br>${esc(x.detail||'')}</span><span class="when">${x.at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})}</span></div>`}).join('')+
    `<div class="src"><span class="sd" style="background:#f07b52"></span><span><b>Community street reports</b><br>${(S.reports||[]).length} report(s) made on this device; routes avoid them.</span><span class="when">local</span></div>`+
    `<p class="note" style="margin:10px 0 0">Each row is the audit trail: the plan above was built from these sources at these times. Simulated what-ifs are labelled wherever they appear.</p>`;
@@ -1356,17 +1470,19 @@ const AL={gps:null,gpsWatch:null,back:L.layerGroup().addTo(map),hardOn:null,last
 /* ---- where the group has to be, and when to leave ---- */
 function returnPoint(){
   if(!PLAN)return null;const car=carSpot(),by=P.hard;
+  if(P.ship)return{kind:'ship',label:`the ${TERMINAL.label} (${TERMINAL.addr})`,short:'the ship',ll:TERMINAL.ll,by:P.ship.aboard};
   if(car)return{kind:'car',label:car.label,short:PLAN.home&&PLAN.home.driver?PLAN.home.driver+"'s car":'the car',ll:car.ll,by};
   if(P.backTo)return{kind:'place',label:P.backTo.label,short:P.backTo.label,ll:P.backTo.ll,by};
   if(by!=null)return{kind:'place',label:UNION.label,short:UNION.label,ll:UNION.ll,by,assumed:true};
   return null;
 }
-const BUF=()=>P.stepFree?15:10;
-const modeWord=l=>l.mode==='streetcar'?'streetcar ride':l.mode==='roll'?'roll':'walk';
-function leaveFrom(pos){const rp=returnPoint();if(!rp||rp.by==null)return null;const leg=legEst(pos||rp.ll,rp.ll);return{rp,leg,buf:BUF(),leave:rp.by-leg.min-BUF(),pos}}
+// the ship won't wait: a bigger buffer before all aboard
+const BUF=()=>P.ship?(P.stepFree?25:20):P.stepFree?15:10;
+const modeWord=l=>l.mode==='transit'?'TTC or taxi ride':l.mode==='streetcar'?'streetcar ride':l.mode==='roll'?'roll':'walk';
+function leaveFrom(pos){const rp=returnPoint();if(!rp||rp.by==null)return null;const leg=rp.kind==='ship'?shipLeg(pos||rp.ll):legEst(pos||rp.ll,rp.ll);return{rp,leg,buf:BUF(),leave:rp.by-leg.min-BUF(),pos}}
 // as planned: from the last stop, using the routed leg home when there is one
 function plannedLeave(){const rp=returnPoint();if(!rp||rp.by==null||!PLAN.stops.length)return null;const last=PLAN.stops[PLAN.stops.length-1];
-  const leg=PLAN.home&&PLAN.home.kind==='car'&&PLAN.home.leg&&PLAN.home.leg.min?PLAN.home.leg:legEst(last.v.ll,rp.ll);return{rp,leg,buf:BUF(),leave:rp.by-leg.min-BUF(),pos:last.v.ll}}
+  const leg=homeTrip(PLAN.home)&&PLAN.home.leg&&PLAN.home.leg.min?PLAN.home.leg:legEst(last.v.ll,rp.ll);return{rp,leg,buf:BUF(),leave:rp.by-leg.min-BUF(),pos:last.v.ll}}
 // live: from the phone's real location when shared, in the last 90 minutes before the planned leave time;
 // otherwise from the plan's last stop
 function liveLeave(){const n=torNow(),pl=plannedLeave();if(!PLAN||PLAN.date!==n.date||!pl||!AL.gps||n.min<pl.leave-90)return pl;const lf=leaveFrom(AL.gps);if(lf)lf.gps=true;return lf||pl}
@@ -1390,9 +1506,9 @@ function buildAlerts(lv){
   if(!PLAN||!PLAN.stops.length)return[];
   const out=[],date=PLAN.date,rp=returnPoint(),endT=rp&&rp.by!=null?rp.by:(PLAN.home?PLAN.home.a:PLAN.end),st=PLAN.stops;
   lv=lv||plannedLeave();
-  if(lv){const{leave,leg,buf}=lv,by=lv.rp.by,how=`${leg.min}-min ${modeWord(leg)} plus a ${buf}-min buffer`;
-    [60,30,15].forEach(m=>{if(leave-m>PLAN.start)out.push({id:`leave${m}@${by}`,kind:'soft',icon:'⏱',t:leave-m,title:`Leave in ${m} minutes`,body:`Start heading back to ${lv.rp.short} by ${h12(leave)} to be there by ${h12(by)}. It's ${an(leg.min)} ${how}.`,say:`${m} minutes until you need to leave for ${lv.rp.short}.`,act:'back'})});
-    out.push({id:`hard@${by}`,kind:'hard',icon:'⛔',t:leave,title:'Time to head back',body:`Leave now for ${lv.rp.label}. The ${how} gets you there by ${h12(by)}.`,say:`Time to head back to ${lv.rp.short}. Leave now to be there by ${h12(by)}.`})}
+  if(lv){const{leave,leg,buf}=lv,by=lv.rp.by,how=`${leg.min}-min ${modeWord(leg)} plus a ${buf}-min buffer`,ship=lv.rp.kind==='ship',there=ship?'on board':'there',sail=ship&&P.ship.sail!=null?` The ship sails at ${h12(P.ship.sail)} and won't wait.`:'';
+    [60,30,15].forEach(m=>{if(leave-m>PLAN.start)out.push({id:`leave${m}@${by}`,kind:'soft',icon:ship?'⚓':'⏱',t:leave-m,title:`Leave in ${m} minutes`,body:`Start heading back to ${lv.rp.short} by ${h12(leave)} to be ${there} by ${h12(by)}${ship?' (all aboard)':''}. It's ${an(leg.min)} ${how}.`,say:`${m} minutes until you need to leave for ${lv.rp.short}.`,act:'back'})});
+    out.push({id:`hard@${by}`,kind:'hard',icon:'⛔',t:leave,title:ship?'All aboard soon: head back to the ship':'Time to head back',body:`Leave now for ${lv.rp.label}. The ${how} gets you ${there} by ${h12(by)}.${sail}`,say:ship?`Time to head back to the ship. All aboard is at ${h12(by)}.`:`Time to head back to ${lv.rp.short}. Leave now to be there by ${h12(by)}.`})}
   // places closing while you're there; food spots get a kitchen heads-up
   st.forEach(s=>{if(s.v.ev)return;const c=closeTime(s.v,date,s.a);if(!c||c>s.b+20||c-30<s.a)return;const food=s.v.t.includes('food');
     out.push({id:'close-'+s.v.id,kind:'info',icon:food?'🍽':'🚪',t:c-(food?45:30),title:food?`Kitchen last call soon at ${s.v.n}`:`${s.v.n} closes in 30 minutes`,body:food?`It closes at ${h12(c)}, and kitchens usually stop taking orders about 30 minutes before. Order now. (Hours: OpenStreetMap)`:`It closes at ${h12(c)}. Time to start wrapping up. (Hours: OpenStreetMap)`,say:food?`Kitchen last call soon at ${s.v.n}.`:`${s.v.n} closes in 30 minutes.`})});
@@ -1409,8 +1525,16 @@ function buildAlerts(lv){
       out.push({id:'park@'+x.at,kind:up?'soft':'good',icon:'🅿️',t:x.at-15,title:up?`Parking price goes up at ${h12(x.at)}`:`Cheaper parking from ${h12(x.at)}`,body:`${lot.a} Green P: from ${h12(x.at)} it's ${rt(x)}, instead of ${rt(prev)}. (City of Toronto open data, 2019; check the pay machine.)`,say:up?`Heads up. Parking at your Green P gets more expensive at ${h12(x.at)}.`:`Parking gets cheaper at ${h12(x.at)}.`})})}
     else if(PLAN.start<1080&&endT>1080){const n=GP.filter(l=>gpSwitches(l,date).some(x=>x.at===1080)).length;
       out.push({id:'park@1080',kind:'good',icon:'🅿️',t:1065,title:'Most Green P lots switch to night rates at 6 pm',body:`${n} of the ${GP.length} downtown Green P lots in the City's data switch to a night maximum at 6 pm, usually cheaper. Your lot (${car.label}) isn't in that data, so check its pay machine.`,say:'Most Green P lots switch to night rates at 6 pm.'})}}
+  // Toronto Island ferry: the boat out, the boat back, and how busy the dock is
+  const isl=st.find(s=>s.v.id==='isl');
+  if(isl){const tr=islandTrip(date,isl.a,isl.b);
+    if(tr){out.push({id:'ferry-out',kind:'info',icon:'⛴',t:tr.out-20,title:`Ferry to Ward's Island at ${h12(tr.out)}`,body:`From Jack Layton Ferry Terminal at the foot of Bay St. Until mid-April only the Ward's Island route runs (City of Toronto winter timetable). ${ferryLine(date,tr.out)}.`,say:`The ferry to Ward's Island leaves at ${h12(tr.out)}.`});
+      const late=tr.next!=null&&lv&&tr.next+15>lv.leave;
+      out.push({id:'ferry-back',kind:'soft',icon:'⛴',t:tr.back-20,title:`Catch the ${h12(tr.back)} ferry back`,body:`From the Ward's Island dock, 20 minutes from now. ${tr.next!=null?`If you miss it, the next one is ${h12(tr.next)}${late?`, which is too late to make it back to ${lv.rp.short} on time`:''}.`:'It is the last boat tonight.'}`,say:`Catch the ${h12(tr.back)} ferry back from Ward's Island.`})}
+    else{const back=isl.b-15,f=ferryNow(date,back),busy=f.n>=1000;
+      out.push({id:'ferry-back',kind:busy||rp&&rp.kind==='ship'?'soft':'info',icon:'⛴',t:back-30,title:`Head for the ferry back by ${h12(back)}`,body:`${ferryLine(date,back)}. ${busy?"On busy days the City says lines back from the islands can take 30 to 60 minutes between 5 and 9 pm. Ward's Island is usually shorter.":'Boats run every 15 to 30 minutes in season.'}`,say:`Head for the ferry back by ${h12(back)}.`})}}
   // late night without a car: last subway
-  if(!car&&endT>=23*60+30)out.push({id:'subway',kind:'info',icon:'🚇',t:23*60+30,title:'Last subway trains leave around 1:30 am',body:"After that it's TTC Blue Night buses and streetcars. (TTC's published service hours; approximate.)",say:'Last subway trains leave around 1:30 am.'});
+  if(!car&&!P.ship&&endT>=23*60+30)out.push({id:'subway',kind:'info',icon:'🚇',t:23*60+30,title:'Last subway trains leave around 1:30 am',body:"After that it's TTC Blue Night buses and streetcars. (TTC's published service hours; approximate.)",say:'Last subway trains leave around 1:30 am.'});
   return out.sort((a,b)=>a.t-b.t);
 }
 
@@ -1487,7 +1611,7 @@ document.addEventListener('keydown',e=>{if(!AL.hardOn)return;if(e.key==='Tab'){e
 async function showBack(previewT){
   const rp=returnPoint();if(!rp)return;const lv=previewT?plannedLeave():liveLeave();const from=(lv&&lv.pos)||posAt(previewT||torNow().min);if(!from)return;
   AL.back.clearLayers();const line=L.polyline([from,rp.ll],{color:'#c8f25a',weight:5,dashArray:'2 9',opacity:.95}).addTo(AL.back);
-  L.marker(rp.ll,{icon:icon('pin p',rp.kind==='car'?'P':'★',30)}).bindTooltip(rp.label,{direction:'top'}).addTo(AL.back);
+  L.marker(rp.ll,{icon:icon('pin p',rp.kind==='car'?'P':rp.kind==='ship'?'⚓':'★',30)}).bindTooltip(rp.label,{direction:'top'}).addTo(AL.back);
   map.fitBounds(line.getBounds(),{padding:[80,80],maxZoom:16});
   const t0=previewT||torNow().min;
   showBanner({id:'back',kind:'good',icon:'🧭',title:`Heading back to ${rp.short}`,body:`${lv?lv.leg.min:'?'}-min ${lv?modeWord(lv.leg):'walk'} from here; you'll arrive around ${h12(t0+(lv?lv.leg.min:0))}, before ${h12(rp.by??PLAN.end)}.`},previewT);
@@ -1554,13 +1678,31 @@ $('#alpanel').addEventListener('change',e=>{const k=e.target.dataset.alt;if(!k)r
   if(k==='gps'){gpsOn(v);return}
   S.al[k]=v;save();if(k==='sound'&&!v)alarmStop();if(k==='sound'&&v){audio();chime('info')}renderAlertPanel()});
 src('greenp','Green P rate periods (City of Toronto open data, 2019 snapshot bundled in the app)','https://open.toronto.ca/dataset/green-p-parking/',true,`${GP.length} downtown lots with day/night rate times`);
+
+/* ================= live ferry counts + cruise schedule (roadmap Phase 2) ================= */
+// The City's open data portal doesn't allow fetch() from other sites, but its API answers JSONP, so the latest
+// 15-minute ticket counts load as a script from the City's own server.
+const FERRY_SRC='City of Toronto · Toronto Island ferry ticket counts (live, 15-minute intervals)',FERRY_DS='https://open.toronto.ca/dataset/toronto-island-ferry-ticket-counts/';
+function loadFerry(){
+  return new Promise(res=>{const cb='__dwFerry'+Date.now(),sc=document.createElement('script');let to;
+    const done=(ok,detail)=>{clearTimeout(to);delete window[cb];sc.remove();src('ferry',FERRY_SRC,FERRY_DS,ok,detail);res(ok)};
+    to=setTimeout(()=>done(false,'No answer from the City’s open data portal; using typical crowds instead'),15000);
+    window[cb]=j=>{try{const R=j.result.records,t0=R[0].Timestamp,date=t0.slice(0,10),mm=x=>+x.slice(11,13)*60+ +x.slice(14,16),at=mm(t0);
+      const hr=R.filter(x=>x.Timestamp.slice(0,10)===date&&at-mm(x.Timestamp)<60).reduce((a,x)=>a+(+x['Redemption Count']||0),0);
+      D.ferry={date,at,perHr:hr};done(true,`Latest: ${hr} boardings in the hour to ${h12(at)}${date===torNow().date?' today':' on '+fmtD(date)} (usually ${ferryTypical(date,at-1)} then). Typical crowds: 2023–2026 averages, bundled`)}
+      catch(e){done(false,'Unreadable reply; using typical crowds instead')}};
+    sc.onerror=()=>done(false,'Blocked or offline; using typical crowds instead');
+    sc.src='https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id=0da005de-270d-49d1-b45b-32e2e777a381&limit=8&sort=Timestamp%20desc&callback='+cb;
+    document.head.appendChild(sc)})}
+src('ports','PortsToronto 2026 cruise ship schedule (bundled; read Dec 2, 2026)','https://www.portstoronto.com/cruise-ships/schedule',true,`${CALLS.length} calls, ${fmtD(CALLS[0].arrD)} to ${fmtD(CALLS[CALLS.length-1].arrD)}, at the ${TERMINAL.label}, ${TERMINAL.addr}. 2027 dates aren't published yet`);
 /* ================= boot ================= */
 function tick(){const n=torNow();$('#clock').textContent=`Toronto · ${n.wd} ${h12(n.min)}`}
 tick();setInterval(tick,30000);
 P=parse(S.prompt);if(!S.members)syncMembers();
 go();
 updateBell();
-Promise.allSettled([loadWeather(),loadTTC(),loadOSM(),loadEvents()]).then(()=>{renderLayerStatus();if(cur!=='ask'){buildPlan();routePlan();go()}else drawCandidates();setTimeout(alertTick,1500)});
+setInterval(()=>loadFerry().then(()=>{if(cur==='see'&&PLAN)renderSee()}),15*60000);
+Promise.allSettled([loadWeather(),loadTTC(),loadOSM(),loadEvents(),loadFerry()]).then(()=>{renderLayerStatus();if(cur!=='ask'){buildPlan();routePlan();go()}else drawCandidates();setTimeout(alertTick,1500)});
 setInterval(loadTTC,30000);
 setInterval(()=>{loadWeather().then(()=>{if(PLAN){markRisks();if(cur==='see')renderSee();if(cur==='adapt')renderAdapt()}})},10*60000);
 </script>

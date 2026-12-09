@@ -6,7 +6,7 @@ We work one phase at a time. This file is updated whenever something ships.
 
 **Key:** ✅ done · 🔨 in progress · ⬜ not started · 🔑 needs an API key (and a small free proxy so the key isn't public)
 
-_Last updated: 2026-12-02_
+_Last updated: 2026-12-09_
 
 ---
 
@@ -42,11 +42,19 @@ The base for cruise and flight modes. Open it from the **bell button** (top righ
   - ✅ Kitchen last call (estimated as 30 minutes before closing)
 - Limit: alerts only fire while the page is open, until the phone-app step in Phase 5
 
-## ⬜ Phase 2: Cruise mode ("port day")
-- ⬜ Understand "our ship docks at 8, all aboard 4:30" and plan the day backwards from it
-- ⬜ Research: Port of Toronto cruise schedule (is it readable by the app?) and where ships dock
-- ⬜ Live ship position from ship-tracking (AIS) data 🔑 to catch late arrivals
-- ⬜ Toronto Island ferry and harbour cruises as activities; ferry busyness from city ticket-count data (15-minute updates)
+## ✅ Phase 2: Cruise mode ("port day")
+Try it with the **Cruise port day** button under the sentence box.
+- ✅ **Understands port days:** "our ship docks at 8, all aboard 4:30", "ship leaves at 6", "in port from 9 until 5", "back on board by 3", ship names ("the Viking Octantis"). If only the sailing time is given, all aboard = 30 min before. Missing times are filled from the port schedule, or assumed (8 am / 4:30 pm) and labelled as assumed
+- ✅ **Plans around the ship:** the day starts 45 min after docking (getting off and through the terminal), the first leg and the trip back are TTC-or-taxi rides from the Port Lands, and all aboard is the hard stop with a 20-min buffer (25 step-free)
+- ✅ **Where ships dock:** Cruise Ship Terminal, 8 Unwin Ave (Port Lands), shown on the map with ⚓
+- ✅ **Port schedule:** PortsToronto's 2026 schedule (45 calls, Apr 16 to Oct 27) is built in; the page can't be read live by the app. It says which ships are in on the chosen day. 2027 dates aren't published yet, so in winter Dayweave uses the times you give
+- ✅ **Phase 1 alerts point at the ship:** leave-in-60/30/15, then a hard "All aboard soon" alert and the route back to the terminal
+- ✅ **"Ship late?" button:** adds 30 min at a time and re-plans the day
+- ✅ **Toronto Island ferry** as a stop: winter uses the real Ward's Island timetable (boat out, boat back, "catch the 11:45 ferry back" alert, warning if the next boat is too late for the ship). Summer warns about 30–60 min lines back from 5 to 9 pm
+- ✅ **Ferry busyness:** live City of Toronto ticket counts (15-minute intervals, loaded in the browser) plus typical crowds by month, day type and hour from 2023–2026
+- ✅ **Harbour boat tour** as a seasonal stop (May to mid-October)
+- ✅ Places you name in the sentence ("the Island", "the ROM") now get a boost in the plan
+- ⬜ Live ship position (AIS) 🔑: aisstream.io didn't accept connections when tested on Dec 2; it needs a key plus a small server. The "Ship late?" button covers late arrivals for now
 
 ## ⬜ Phase 3: Flight mode ("layover")
 - ⬜ Pearson (UP Express, ~25 min) and Billy Bishop (downtown)
@@ -76,5 +84,6 @@ The base for cruise and flight modes. Open it from the **bell button** (top righ
 ---
 
 ## Change log
+- **2026-12-09:** Phase 2 shipped: cruise port days, PortsToronto schedule, ship-aware alerts, Toronto Island ferry (winter timetable, live and typical crowds), harbour boat tours, boost for places named in the sentence.
 - **2026-12-02:** Phase 1 shipped: deadline alerts with sound, voice, vibration and notifications, a hard alert, Green P / closing / rain / sunset / last-subway alerts, and an alerts panel.
 - **2026-12-02:** Put online with GitHub Pages. Added "Avoid" understanding and per-person budget wording. Roadmap created.
