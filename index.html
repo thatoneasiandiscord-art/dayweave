@@ -720,6 +720,18 @@ function parseAvoid(t,r){
 const avoidOf=v=>(P&&P.avoid||[]).find(a=>a.test(v))||null;
 const blank=(s,spans)=>{let o=s;spans.forEach(([a,b])=>{o=o.slice(0,a)+' '.repeat(b-a)+o.slice(b)});return o};
 function parseTime(h,m,ap,ctxEvening){h=+h;m=+(m||0);if(ap){ap=ap.toLowerCase();if(ap.startsWith('p')&&h<12)h+=12;if(ap.startsWith('a')&&h===12)h=0}else if(h<=7||(ctxEvening&&h<12))h+=12;return h*60+m}
+// a time range's two ends, filling a missing am/pm from the other end: "6-11pm" is 6 pm, "10-4pm" is 10 am,
+// "10am to 8" is 8 pm, "8pm until 2" ends at midnight (the app's latest hard stop), "10 to 4" is 10 am to 4 pm
+function rangeTimes(s,e){
+  const ap=x=>x?x.toLowerCase()[0]:null,mn=x=>+(x||0);let sa=ap(s[2]),ea=ap(e[2]);const sh=+s[0]%12,eh=+e[0]%12;
+  if(!sa&&ea)sa=sh<=eh?ea:(ea==='p'?'a':'p');
+  let a=sa?sh*60+mn(s[1])+(sa==='p'?720:0):parseTime(s[0],s[1],null,false);
+  if(+s[0]===12&&!s[2])a=720+mn(s[1]);
+  let b;
+  if(ea){b=eh*60+mn(e[1])+(ea==='p'?720:0);if((sa==='p'&&ea==='a')||(ea==='a'&&b===0))b=24*60}
+  else{b=eh*60+mn(e[1]);while(b<=a&&b<24*60)b+=720}
+  return[a,Math.min(b,24*60)];
+}
 function parse(text){
   const t=text.toLowerCase(), r={people:1,budget:null,budgetTotal:false,stepFree:false,wcMe:false,ints:[],evening:false,hard:null,start:null,car:false,driver:null,park:null,first:false,names:[]};
   let m;
@@ -737,12 +749,19 @@ function parse(text){
   for(const k in K)if(K[k].test(tPos))r.ints.push(k);
   r.evening=/tonight|evening|night/.test(t);
   r.first=/first time|never been|new to|first visit/.test(t);
+  // times: a range ("10am until 8pm", "6-11pm", "between 11 and 5") gives the start and the end;
+  // "by / before / no later than" then wins for the end, and start words fill in a missing start
+  const tt=t.replace(/\bnoon\b/g,'12pm').replace(/\bmidday\b/g,'12pm'),TM=String.raw`(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?`;
+  const NOT=String.raw`(?!\d|\s*(?:people|persons|friends|of us|adults|kids|hours?|hrs?|h\b|mins?|minutes|days?|nights?|stops?|places?|dollars|bucks|km|blocks|%|\$))`;
+  const tr=tt.replace(/\bmidnight\b/g,'12am');
+  const rg=tr.match(new RegExp(String.raw`(?<![\$\d.:~])\b${TM}\s*(?:-|–|—|to|until|till|til|through|and then)\s*${TM}${NOT}`))||tr.match(new RegExp(String.raw`between\s+${TM}\s+and\s+${TM}${NOT}`));
+  if(rg&&!/\$\s*$/.test(tr.slice(0,rg.index))){const[a,b]=rangeTimes(rg.slice(1,4),rg.slice(4,7));r.start=a;r.hard=b}
   if(/midnight/.test(t))r.hard=24*60;
-  const hb=[...t.matchAll(/(?:\bby|before|until|till|no later than|home at|leave at)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?/g)].pop();
-  if(hb)r.hard=parseTime(hb[1],hb[2],hb[3],true);
-  const sb=t.match(/(?:start(?:ing)?|from|begin(?:ning)?|meet(?:ing)?) (?:at |around )?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
-  if(sb)r.start=parseTime(sb[1],sb[2],sb[3],false);else if(/\bnoon\b/.test(t))r.start=720;else if(/this afternoon/.test(t))r.start=780;else if(/tonight only|just tonight|this evening only/.test(t))r.start=1080;
-  if(r.hard!=null&&r.start!=null&&r.hard<=r.start)r.hard+=720;
+  const hb=[...tt.matchAll(/(?:\bby|before|until|till|no later than|home at|leave at|(?:end|finish|wrap(?:ping)? up|done|call it a (?:day|night)) (?:at|around|about))\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?(?!\d|\s*(?:people|friends|of us|hours?|mins?|minutes|dollars|bucks|%))/g)].pop();
+  if(hb&&!(rg&&/until|till/.test(hb[0])))r.hard=parseTime(hb[1],hb[2],hb[3],true);
+  const sb=tt.match(/(?:start(?:ing)?|from|begin(?:ning)?|meet(?:ing)?|after|head(?:ing)? out|leave the hotel) (?:at |around |about )?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?(?!\d|\s*(?:people|friends|of us|hours?|mins?|dollars|bucks|%))/)||tt.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*start\b/);
+  if(r.start==null){if(sb)r.start=parseTime(sb[1],sb[2],sb[3],false);else if(/\b(?:noon|midday)\b/.test(t))r.start=720;else if(/this afternoon/.test(t))r.start=780;else if(/tonight only|just tonight|this evening only/.test(t))r.start=1080}
+  if(r.hard!=null&&r.start!=null&&r.hard<=r.start)r.hard=Math.min(24*60,r.hard+720);
   // where the group has to be at the hard stop ("back at Union by 10", "meet at the ROM by 6")
   r.backTo=null;const bt=t.match(/(?:back|be|get|meet|return|end)(?: back| up)? (?:at|to|in) (?:the )?([a-z0-9' .&-]+?) (?:by|before|for|no later)/);
   if(bt&&!/\bcar\b|van|truck/.test(bt[1])){const w=bt[1].trim();if(/\bunion\b/.test(w))r.backTo={label:'Union Station',ll:[43.6453,-79.3806]};else for(const[id,re]of Object.entries(ALIAS))if(VI[id]&&new RegExp(re).test(w)){r.backTo={label:VI[id].n,ll:VI[id].ll};break}}

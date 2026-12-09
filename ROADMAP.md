@@ -14,6 +14,7 @@ _Last updated: 2026-12-09_
 - ✅ Five steps from the mockups: Ask, Blend, See it, Adapt, Trust
 - ✅ Live data: weather (Open-Meteo), TTC streetcars and messages, opening hours and wheelchair tags (OpenStreetMap), walking and wheelchair routes (Valhalla), street-safety context (Toronto Police open data), optional Ticketmaster events
 - ✅ One-sentence planning: group size, budget, interests, start and hard-stop times, wheelchair needs, parked car
+- ✅ Time ranges in the sentence (2026-12-09): "10am until 8pm", "11am to 7pm", "6-11pm", "between 11 and 5", "noon to 6", "after 2pm", "10am start", "end at 7pm", "wrap up at 9", "8pm to midnight"; a missing am/pm is taken from the other end, and prices or group sizes ("$30 to $40", "4 to 5 people") are never read as times
 - ✅ Time scrub synced to the real clock, with a Live / Back-to-now button
 - ✅ Places list: other options for each stop, add or remove places
 - ✅ "Avoid": understands avoid / no / skip / not into / stay away from… for named places, place types (cafés, museums, bars, tourist spots…) and long walks; manual Avoid button with Undo
@@ -102,6 +103,7 @@ The final demo is a **video**, so the first item is built for recording.
 ---
 
 ## Change log
+- **2026-12-09:** Time ranges fixed: "10am until 8pm" now sets the start, and "11am to 7pm", "6-11pm", "between 11 and 5" set both ends (before, ranges were missed or only half read).
 - **2026-12-09:** Quick wins shipped: washrooms (live status), Bike Share (live), free City of Toronto events (daily GitHub Action copy), TTC fares in the budget, AGO/ROM free nights, Fort York free.
 - **2026-12-09:** Demo mode for the video shipped: `?demo` or Settings plays a whole port day in about 90 seconds with captions, the same way every take.
 - **2026-12-09:** Roadmap: added Top picks (demo mode for the final video, shared plan, live TTC elevator outages), Quick wins, regroup point, weather prep and day recap.
