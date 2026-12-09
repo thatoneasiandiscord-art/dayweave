@@ -1,0 +1,36 @@
+# Copies the City of Toronto festivals & events feed into data/city-events.json once a day,
+# trimmed to the next 45 days near downtown (see tools/city-events.js). The app reads that file
+# from its own site because browsers can't read the City's feed directly.
+name: City events (daily)
+on:
+  schedule:
+    - cron: '17 9 * * *' # about 4 am in Toronto
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/city-events.js', '.github/workflows/city-events.yml']
+permissions:
+  contents: write
+concurrency:
+  group: city-events
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download and trim the City feed
+        run: node --max-old-space-size=6144 tools/city-events.js
+      - name: Commit the new file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/city-events.json
+          git diff --cached --quiet && exit 0
+          git commit -m "City events: daily update"
+          git pull --rebase origin main
+          git push
